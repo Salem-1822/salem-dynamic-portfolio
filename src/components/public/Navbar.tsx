@@ -66,7 +66,7 @@ export default function Navbar({ fullName, activeCv }: NavbarProps) {
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label="Toggle dark mode"
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-pressed={theme === 'dark'}
             title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             className="group/theme relative w-9 h-9 rounded-lg border bg-slate-100 hover:bg-slate-200/80 text-slate-700 border-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-800 dark:text-amber-300 dark:border-slate-700/80 flex items-center justify-center transition-colors cursor-pointer"

@@ -26,7 +26,7 @@ function subscribeToTheme(callback: () => void) {
     if (event.key === THEME_STORAGE_KEY) {
       try {
         const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
-        document.documentElement.classList.toggle('dark', stored === 'dark')
+        document.documentElement.classList.toggle('dark', stored !== 'light')
       } catch {
         // Ignore storage access errors
       }
@@ -45,15 +45,21 @@ function subscribeToTheme(callback: () => void) {
 
 function getThemeSnapshot(): Theme {
   if (typeof document !== 'undefined') {
-    return document.documentElement.classList.contains('dark')
-      ? 'dark'
-      : 'light'
+    if (document.documentElement.classList.contains('dark')) {
+      return 'dark'
+    }
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY)
+      return saved === 'light' ? 'light' : 'dark'
+    } catch {
+      return 'light'
+    }
   }
-  return 'light'
+  return 'dark'
 }
 
 function getServerThemeSnapshot(): Theme {
-  return 'light'
+  return 'dark'
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

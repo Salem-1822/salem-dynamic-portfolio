@@ -22,8 +22,9 @@ export const metadata: Metadata = {
 const themeInitScript = `
 (function () {
   try {
-    var stored = window.localStorage.getItem('sz-theme');
-    if (stored === 'dark') {
+    var saved = window.localStorage.getItem('sz-theme');
+    var theme = saved === 'light' ? 'light' : 'dark';
+    if (theme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
@@ -37,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
+      className={`dark ${geistSans.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
