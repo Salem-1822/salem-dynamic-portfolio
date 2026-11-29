@@ -1,17 +1,16 @@
 'use client'
 
-import { useState, useActionState } from 'react'
-import { createSkillAction, updateSkillAction, deleteSkillAction } from './actions'
+import { useState } from 'react'
 import {
-  Plus,
-  Trash2,
-  Edit2,
-  CheckCircle2,
-  AlertCircle,
-  X,
-  Loader2,
-  Cpu,
-} from 'lucide-react'
+  createSkillAction,
+  updateSkillAction,
+  deleteSkillAction,
+  type SkillActionResult,
+} from './actions'
+import FeedbackBanner from '../_components/FeedbackBanner'
+import { useAdminAction } from '../_components/useAdminAction'
+import { ui } from '../_components/uiClasses'
+import { Plus, Trash2, Edit2, X, Loader2, Cpu } from 'lucide-react'
 import { Skill, SkillCategory } from '@prisma/client'
 
 const CATEGORIES: SkillCategory[] = [
@@ -22,6 +21,21 @@ const CATEGORIES: SkillCategory[] = [
   'SECURITY',
 ]
 
+function categoryLabel(cat: SkillCategory): string {
+  switch (cat) {
+    case 'FRONTEND':
+      return 'Frontend'
+    case 'BACKEND':
+      return 'Backend'
+    case 'DATABASE':
+      return 'Database'
+    case 'DEVOPS_TOOLS':
+      return 'DevOps & Tools'
+    case 'SECURITY':
+      return 'Security'
+  }
+}
+
 interface SkillManagerProps {
   skills: Skill[]
 }
@@ -30,10 +44,36 @@ export default function SkillManager({ skills }: SkillManagerProps) {
   const [isCreating, setIsCreating] = useState(false)
   const [editingSkill, setEditingSkill] = useState<Skill | null>(null)
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL')
+  const [banner, setBanner] = useState<{
+    type: 'success' | 'error'
+    text: string
+  } | null>(null)
 
-  const [createState, createAction, isCreatePending] = useActionState(createSkillAction, null)
-  const [updateState, updateAction, isUpdatePending] = useActionState(updateSkillAction, null)
-  const [deleteState, deleteAction, isDeletePending] = useActionState(deleteSkillAction, null)
+  const handleFeedback = (
+    res: SkillActionResult,
+    closeMode?: 'create' | 'edit'
+  ) => {
+    if (res.success && res.message) {
+      setBanner({ type: 'success', text: res.message })
+      if (closeMode === 'create') setIsCreating(false)
+      if (closeMode === 'edit') setEditingSkill(null)
+    } else if (!res.success && res.error) {
+      setBanner({ type: 'error', text: res.error })
+    }
+  }
+
+  const [, createAction, isCreatePending] = useAdminAction(
+    createSkillAction,
+    (res) => handleFeedback(res, 'create')
+  )
+  const [, updateAction, isUpdatePending] = useAdminAction(
+    updateSkillAction,
+    (res) => handleFeedback(res, 'edit')
+  )
+  const [, deleteAction, isDeletePending] = useAdminAction(
+    deleteSkillAction,
+    (res) => handleFeedback(res)
+  )
 
   const filteredSkills =
     selectedCategory === 'ALL'
@@ -42,70 +82,76 @@ export default function SkillManager({ skills }: SkillManagerProps) {
 
   return (
     <div className="space-y-6">
-      {/* Global Alerts */}
-      {(createState?.message || updateState?.message || deleteState?.message) && (
-        <div className="p-4 rounded-md bg-emerald-950/60 border border-emerald-800/80 text-emerald-300 text-xs font-mono flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>{createState?.message || updateState?.message || deleteState?.message}</span>
-        </div>
+      {banner && (
+        <FeedbackBanner
+          type={banner.type}
+          message={banner.text}
+          onDismiss={() => setBanner(null)}
+        />
       )}
 
-      {(createState?.error || updateState?.error || deleteState?.error) && (
-        <div className="p-4 rounded-md bg-red-950/60 border border-red-800/80 text-red-300 text-xs font-mono flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-          <span>{createState?.error || updateState?.error || deleteState?.error}</span>
-        </div>
-      )}
-
-      {/* Control Bar */}
+      {/* Filter Tabs + Add Button */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        {/* Category Filter Pills */}
-        <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
+        <div className="flex flex-wrap gap-1.5">
           <button
+            type="button"
             onClick={() => setSelectedCategory('ALL')}
-            className={`px-3 py-1.5 rounded transition ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
               selectedCategory === 'ALL'
-                ? 'bg-white text-black font-semibold'
-                : 'bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white'
+                ? 'bg-indigo-600 text-white border-indigo-500'
+                : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70'
             }`}
           >
-            ALL ({skills.length})
+            All ({skills.length})
           </button>
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded transition ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
                 selectedCategory === cat
-                  ? 'bg-white text-black font-semibold'
-                  : 'bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white'
+                  ? 'bg-indigo-600 text-white border-indigo-500'
+                  : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70'
               }`}
             >
-              {cat} ({skills.filter((s) => s.category === cat).length})
+              {categoryLabel(cat)} ({skills.filter((s) => s.category === cat).length})
             </button>
           ))}
         </div>
 
         <button
+          type="button"
           onClick={() => {
             setIsCreating(!isCreating)
             setEditingSkill(null)
+            setBanner(null)
           }}
-          className="px-4 py-2 rounded bg-white text-black font-mono text-xs font-semibold uppercase tracking-wider hover:bg-neutral-200 transition flex items-center gap-2 shrink-0 cursor-pointer"
+          className={isCreating ? ui.secondaryBtn : ui.primaryBtn}
         >
-          {isCreating ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-          <span>{isCreating ? 'Cancel' : 'Add New Skill'}</span>
+          {isCreating ? (
+            <>
+              <X className="w-4 h-4" />
+              <span>Cancel</span>
+            </>
+          ) : (
+            <>
+              <Plus className="w-4 h-4" />
+              <span>Add Skill</span>
+            </>
+          )}
         </button>
       </div>
 
-      {/* Create Modal / Form Card */}
+      {/* Create Form */}
       {isCreating && (
-        <div className="p-6 rounded-lg border border-neutral-800 bg-neutral-900/90 font-mono text-xs space-y-4">
-          <div className="flex justify-between items-center pb-2 border-b border-neutral-800">
-            <span className="font-bold uppercase tracking-wider text-white">Create New Skill</span>
+        <div className={`${ui.card} p-6 space-y-5`}>
+          <div className="flex justify-between items-center pb-3 border-b border-zinc-800/80">
+            <h2 className="text-sm font-semibold text-zinc-100">Add New Skill</h2>
             <button
+              type="button"
               onClick={() => setIsCreating(false)}
-              className="text-neutral-500 hover:text-white"
+              className="p-1 rounded-lg text-zinc-500 hover:text-zinc-200 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -113,207 +159,244 @@ export default function SkillManager({ skills }: SkillManagerProps) {
 
           <form action={createAction} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-neutral-400 mb-1">Skill Name *</label>
+              <label className={ui.label}>Skill Name *</label>
               <input
                 name="name"
                 type="text"
                 required
                 placeholder="e.g. Next.js"
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 placeholder-neutral-600 focus:outline-none focus:border-neutral-500"
+                disabled={isCreatePending}
+                className={ui.input}
               />
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">Category *</label>
+              <label className={ui.label}>Category *</label>
               <select
                 name="category"
                 required
                 defaultValue="FRONTEND"
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                disabled={isCreatePending}
+                className={ui.select}
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
-                    {cat}
+                    {categoryLabel(cat)} ({cat})
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">Proficiency Level (1 - 100)</label>
+              <label className={ui.label}>Proficiency Level (1 - 100)</label>
               <input
                 name="level"
                 type="number"
                 min={1}
                 max={100}
                 defaultValue={90}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                disabled={isCreatePending}
+                className={ui.input}
               />
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">Icon Identifier</label>
+              <label className={ui.label}>Icon Identifier</label>
               <input
                 name="icon"
                 type="text"
-                placeholder="e.g. nextjs, typescript, docker"
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 placeholder-neutral-600 focus:outline-none focus:border-neutral-500"
+                placeholder="e.g. nextdotjs, typescript, docker"
+                disabled={isCreatePending}
+                className={`${ui.input} font-mono text-xs`}
               />
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">Display Order</label>
+              <label className={ui.label}>Display Order</label>
               <input
                 name="displayOrder"
                 type="number"
                 defaultValue={0}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                disabled={isCreatePending}
+                className={ui.input}
               />
             </div>
 
-            <div className="flex items-end">
+            <div className="flex items-end justify-end">
               <button
                 type="submit"
                 disabled={isCreatePending}
-                className="w-full py-2 px-4 rounded bg-white text-black font-semibold uppercase tracking-wider hover:bg-neutral-200 transition flex items-center justify-center gap-2 disabled:opacity-50"
+                className={`${ui.primaryBtn} w-full md:w-auto`}
               >
-                {isCreatePending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Confirm & Save'}
+                {isCreatePending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Creating...</span>
+                  </>
+                ) : (
+                  'Create Skill'
+                )}
               </button>
             </div>
           </form>
         </div>
       )}
 
-      {/* Edit Form Card */}
+      {/* Edit Form */}
       {editingSkill && (
-        <div className="p-6 rounded-lg border border-neutral-700 bg-neutral-900/90 font-mono text-xs space-y-4">
-          <div className="flex justify-between items-center pb-2 border-b border-neutral-800">
-            <span className="font-bold uppercase tracking-wider text-white">
-              Edit Skill: {editingSkill.name}
-            </span>
+        <div className={`${ui.card} p-6 space-y-5 border-indigo-500/30`}>
+          <div className="flex justify-between items-center pb-3 border-b border-zinc-800/80">
+            <h2 className="text-sm font-semibold text-zinc-100">
+              Edit Skill: <span className="text-indigo-400">{editingSkill.name}</span>
+            </h2>
             <button
+              type="button"
               onClick={() => setEditingSkill(null)}
-              className="text-neutral-500 hover:text-white"
+              className="p-1 rounded-lg text-zinc-500 hover:text-zinc-200 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <form action={updateAction} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form
+            key={editingSkill.id}
+            action={updateAction}
+            className="grid grid-cols-1 md:grid-cols-2 gap-4"
+          >
             <input type="hidden" name="id" value={editingSkill.id} />
 
             <div>
-              <label className="block text-neutral-400 mb-1">Skill Name *</label>
+              <label className={ui.label}>Skill Name *</label>
               <input
                 name="name"
                 type="text"
                 required
                 defaultValue={editingSkill.name}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                disabled={isUpdatePending}
+                className={ui.input}
               />
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">Category *</label>
+              <label className={ui.label}>Category *</label>
               <select
                 name="category"
                 required
                 defaultValue={editingSkill.category}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                disabled={isUpdatePending}
+                className={ui.select}
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
-                    {cat}
+                    {categoryLabel(cat)} ({cat})
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">Proficiency Level (1 - 100)</label>
+              <label className={ui.label}>Proficiency Level (1 - 100)</label>
               <input
                 name="level"
                 type="number"
                 min={1}
                 max={100}
                 defaultValue={editingSkill.level ?? ''}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                disabled={isUpdatePending}
+                className={ui.input}
               />
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">Icon Identifier</label>
+              <label className={ui.label}>Icon Identifier</label>
               <input
                 name="icon"
                 type="text"
                 defaultValue={editingSkill.icon ?? ''}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                disabled={isUpdatePending}
+                className={`${ui.input} font-mono text-xs`}
               />
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">Display Order</label>
+              <label className={ui.label}>Display Order</label>
               <input
                 name="displayOrder"
                 type="number"
                 defaultValue={editingSkill.displayOrder}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                disabled={isUpdatePending}
+                className={ui.input}
               />
             </div>
 
-            <div className="flex items-end gap-2">
+            <div className="flex items-end justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setEditingSkill(null)}
-                className="py-2 px-4 rounded bg-neutral-800 text-neutral-300 hover:bg-neutral-700 transition"
+                className={ui.secondaryBtn}
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isUpdatePending}
-                className="flex-1 py-2 px-4 rounded bg-white text-black font-semibold uppercase tracking-wider hover:bg-neutral-200 transition flex items-center justify-center gap-2 disabled:opacity-50"
+                className={ui.primaryBtn}
               >
-                {isUpdatePending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Update Skill'}
+                {isUpdatePending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Updating...</span>
+                  </>
+                ) : (
+                  'Save Changes'
+                )}
               </button>
             </div>
           </form>
         </div>
       )}
 
-      {/* Skills Grid / List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 font-mono text-xs">
+      {/* Skills Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredSkills.length === 0 ? (
-          <div className="col-span-full py-12 text-center text-neutral-600 border border-neutral-800/80 rounded-lg">
+          <div
+            className={`${ui.card} col-span-full py-12 text-center text-sm text-zinc-500`}
+          >
             No skills found for this category.
           </div>
         ) : (
           filteredSkills.map((skill) => (
             <div
               key={skill.id}
-              className="p-4 rounded-lg border border-neutral-800/80 bg-neutral-900/40 flex flex-col justify-between gap-3 hover:border-neutral-700 transition-colors"
+              className={`${ui.card} p-5 flex flex-col justify-between gap-4 hover:border-zinc-700/80 transition-colors`}
             >
-              <div className="flex justify-between items-start">
-                <div>
+              <div className="flex justify-between items-start gap-3">
+                <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <Cpu className="w-3.5 h-3.5 text-neutral-400" />
-                    <span className="font-bold text-white text-sm">{skill.name}</span>
+                    <div className="w-7 h-7 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0">
+                      <Cpu className="w-3.5 h-3.5" />
+                    </div>
+                    <h3 className="font-semibold text-zinc-100 text-sm truncate">
+                      {skill.name}
+                    </h3>
                   </div>
-                  <span className="inline-block mt-1 text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-400 border border-neutral-700/60">
+                  <span className="inline-block mt-2 text-[11px] font-mono px-2 py-0.5 rounded-md bg-zinc-900 text-zinc-400 border border-zinc-800">
                     {skill.category}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-0.5 shrink-0">
                   <button
+                    type="button"
                     onClick={() => {
                       setEditingSkill(skill)
                       setIsCreating(false)
+                      setBanner(null)
                     }}
-                    className="p-1.5 rounded text-neutral-400 hover:text-white hover:bg-neutral-800 transition"
-                    title="Edit"
+                    className={ui.editIconBtn}
+                    title="Edit skill"
                   >
-                    <Edit2 className="w-3.5 h-3.5" />
+                    <Edit2 className="w-4 h-4" />
                   </button>
 
                   <form action={deleteAction}>
@@ -321,39 +404,40 @@ export default function SkillManager({ skills }: SkillManagerProps) {
                     <button
                       type="submit"
                       disabled={isDeletePending}
-                      className="p-1.5 rounded text-neutral-400 hover:text-red-400 hover:bg-neutral-800 transition disabled:opacity-50"
-                      title="Delete"
+                      className={ui.dangerIconBtn}
+                      title="Delete skill"
                       onClick={(e) => {
                         if (!confirm(`Delete skill "${skill.name}"?`)) {
                           e.preventDefault()
                         }
                       }}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </form>
                 </div>
               </div>
 
-              {/* Level Progress Bar */}
               {skill.level !== null && (
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[10px] text-neutral-400">
-                    <span>Proficiency</span>
-                    <span>{skill.level}%</span>
+                <div className="space-y-1.5">
+                  <div className="flex justify-between text-xs">
+                    <span className="text-zinc-400">Proficiency</span>
+                    <span className="font-mono font-medium text-indigo-400">
+                      {skill.level}%
+                    </span>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-neutral-800 overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
                     <div
-                      className="h-full bg-white rounded-full transition-all duration-300"
+                      className="h-full bg-indigo-500 rounded-full transition-all duration-300"
                       style={{ width: `${skill.level}%` }}
                     />
                   </div>
                 </div>
               )}
 
-              <div className="flex justify-between items-center text-[10px] text-neutral-500 pt-2 border-t border-neutral-800/60">
-                <span>Icon: {skill.icon || 'default'}</span>
-                <span>Order: #{skill.displayOrder}</span>
+              <div className="flex justify-between items-center text-xs text-zinc-500 pt-3 border-t border-zinc-800/80 font-mono">
+                <span>icon: {skill.icon || 'default'}</span>
+                <span>#{skill.displayOrder}</span>
               </div>
             </div>
           ))

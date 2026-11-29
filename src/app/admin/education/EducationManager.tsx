@@ -1,17 +1,19 @@
 'use client'
 
-import { useState, useActionState } from 'react'
+import { useState } from 'react'
 import {
   createEducationAction,
   updateEducationAction,
   deleteEducationAction,
+  type EducationActionResult,
 } from './actions'
+import FeedbackBanner from '../_components/FeedbackBanner'
+import { useAdminAction } from '../_components/useAdminAction'
+import { ui } from '../_components/uiClasses'
 import {
   Plus,
   Trash2,
   Edit2,
-  CheckCircle2,
-  AlertCircle,
   X,
   Loader2,
   GraduationCap,
@@ -25,318 +27,415 @@ interface EducationManagerProps {
 
 function formatDateForInput(date: Date | string | null): string {
   if (!date) return ''
-  const d = new Date(date)
-  return d.toISOString().split('T')[0]
+  return new Date(date).toISOString().split('T')[0]
 }
 
 export default function EducationManager({ educations }: EducationManagerProps) {
   const [isCreating, setIsCreating] = useState(false)
   const [editingItem, setEditingItem] = useState<Education | null>(null)
   const [isCurrentActive, setIsCurrentActive] = useState(false)
+  const [banner, setBanner] = useState<{
+    type: 'success' | 'error'
+    text: string
+  } | null>(null)
 
-  const [createState, createAction, isCreatePending] = useActionState(createEducationAction, null)
-  const [updateState, updateAction, isUpdatePending] = useActionState(updateEducationAction, null)
-  const [deleteState, deleteAction, isDeletePending] = useActionState(deleteEducationAction, null)
+  const handleFeedback = (
+    res: EducationActionResult,
+    closeMode?: 'create' | 'edit'
+  ) => {
+    if (res.success && res.message) {
+      setBanner({ type: 'success', text: res.message })
+      if (closeMode === 'create') setIsCreating(false)
+      if (closeMode === 'edit') setEditingItem(null)
+    } else if (!res.success && res.error) {
+      setBanner({ type: 'error', text: res.error })
+    }
+  }
+
+  const [, createAction, isCreatePending] = useAdminAction(
+    createEducationAction,
+    (res) => handleFeedback(res, 'create')
+  )
+  const [, updateAction, isUpdatePending] = useAdminAction(
+    updateEducationAction,
+    (res) => handleFeedback(res, 'edit')
+  )
+  const [, deleteAction, isDeletePending] = useAdminAction(
+    deleteEducationAction,
+    (res) => handleFeedback(res)
+  )
+
+  const startEditing = (edu: Education) => {
+    setEditingItem(edu)
+    setIsCreating(false)
+    setIsCurrentActive(edu.isCurrent)
+    setBanner(null)
+  }
 
   return (
     <div className="space-y-6">
-      {/* Alerts */}
-      {(createState?.message || updateState?.message || deleteState?.message) && (
-        <div className="p-4 rounded-md bg-emerald-950/60 border border-emerald-800/80 text-emerald-300 text-xs font-mono flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>{createState?.message || updateState?.message || deleteState?.message}</span>
-        </div>
-      )}
-
-      {(createState?.error || updateState?.error || deleteState?.error) && (
-        <div className="p-4 rounded-md bg-red-950/60 border border-red-800/80 text-red-300 text-xs font-mono flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-          <span>{createState?.error || updateState?.error || deleteState?.error}</span>
-        </div>
+      {banner && (
+        <FeedbackBanner
+          type={banner.type}
+          message={banner.text}
+          onDismiss={() => setBanner(null)}
+        />
       )}
 
       {/* Control Bar */}
-      <div className="flex justify-between items-center">
-        <span className="font-mono text-xs text-neutral-400 uppercase tracking-wider">
-          {educations.length} Academic Milestone(s)
+      <div className="flex justify-between items-center gap-4">
+        <span className="text-sm font-medium text-zinc-400">
+          {educations.length} Academic Milestone{educations.length === 1 ? '' : 's'}
         </span>
         <button
+          type="button"
           onClick={() => {
             setIsCreating(!isCreating)
             setEditingItem(null)
             setIsCurrentActive(false)
+            setBanner(null)
           }}
-          className="px-4 py-2 rounded bg-white text-black font-mono text-xs font-semibold uppercase tracking-wider hover:bg-neutral-200 transition flex items-center gap-2 cursor-pointer"
+          className={isCreating ? ui.secondaryBtn : ui.primaryBtn}
         >
-          {isCreating ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-          <span>{isCreating ? 'Cancel' : 'Add Education'}</span>
+          {isCreating ? (
+            <>
+              <X className="w-4 h-4" />
+              <span>Cancel</span>
+            </>
+          ) : (
+            <>
+              <Plus className="w-4 h-4" />
+              <span>Add Education</span>
+            </>
+          )}
         </button>
       </div>
 
-      {/* Create Card */}
+      {/* Create Form Card */}
       {isCreating && (
-        <div className="p-6 rounded-lg border border-neutral-800 bg-neutral-900/90 font-mono text-xs space-y-4">
-          <div className="flex justify-between items-center pb-2 border-b border-neutral-800">
-            <span className="font-bold uppercase tracking-wider text-white">Add Education History</span>
-            <button onClick={() => setIsCreating(false)} className="text-neutral-500 hover:text-white">
+        <div className={`${ui.card} p-6 space-y-5`}>
+          <div className="flex justify-between items-center pb-3 border-b border-zinc-800/80">
+            <h2 className="text-sm font-semibold text-zinc-100">
+              Add Education Milestone
+            </h2>
+            <button
+              type="button"
+              onClick={() => setIsCreating(false)}
+              className="p-1 rounded-lg text-zinc-500 hover:text-zinc-200 cursor-pointer"
+            >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           <form action={createAction} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-neutral-400 mb-1">Institution *</label>
+              <label className={ui.label}>Institution *</label>
               <input
                 name="institution"
                 type="text"
                 required
                 placeholder="e.g. OFPPT Marrakech"
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 placeholder-neutral-600 focus:outline-none focus:border-neutral-500"
+                disabled={isCreatePending}
+                className={ui.input}
               />
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">Degree Title *</label>
+              <label className={ui.label}>Degree Title *</label>
               <input
                 name="degree"
                 type="text"
                 required
                 placeholder="e.g. Diplôme de Technicien Spécialisé"
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 placeholder-neutral-600 focus:outline-none focus:border-neutral-500"
+                disabled={isCreatePending}
+                className={ui.input}
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-neutral-400 mb-1">Field of Study *</label>
+              <label className={ui.label}>Field of Study *</label>
               <input
                 name="fieldOfStudy"
                 type="text"
                 required
                 placeholder="e.g. Digital Development - Web Full Stack"
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 placeholder-neutral-600 focus:outline-none focus:border-neutral-500"
+                disabled={isCreatePending}
+                className={ui.input}
               />
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">Start Date *</label>
+              <label className={ui.label}>Start Date *</label>
               <input
                 name="startDate"
                 type="date"
                 required
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                disabled={isCreatePending}
+                className={ui.input}
               />
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">End Date</label>
+              <label className={ui.label}>End Date</label>
               <input
                 name="endDate"
                 type="date"
-                disabled={isCurrentActive}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500 disabled:opacity-40"
+                disabled={isCurrentActive || isCreatePending}
+                className={ui.input}
               />
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5 pt-1">
               <input
                 id="isCurrentNew"
                 name="isCurrent"
                 type="checkbox"
                 checked={isCurrentActive}
                 onChange={(e) => setIsCurrentActive(e.target.checked)}
-                className="w-4 h-4 rounded bg-neutral-950 border-neutral-800 text-white focus:ring-0"
+                className="w-4 h-4 rounded border-zinc-700 bg-zinc-900 text-indigo-600 focus:ring-indigo-500/30"
               />
-              <label htmlFor="isCurrentNew" className="text-neutral-400 select-none">
-                Currently Enrolled / In Progress
+              <label
+                htmlFor="isCurrentNew"
+                className="text-sm text-zinc-300 select-none cursor-pointer"
+              >
+                Currently enrolled / In progress
               </label>
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">Display Order</label>
+              <label className={ui.label}>Display Order</label>
               <input
                 name="displayOrder"
                 type="number"
                 defaultValue={0}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                disabled={isCreatePending}
+                className={ui.input}
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-neutral-400 mb-1">Program Details & Achievements</label>
+              <label className={ui.label}>Program Details & Achievements</label>
               <textarea
                 name="description"
                 rows={3}
-                placeholder="Key competencies, software architectures studied, major coursework..."
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 placeholder-neutral-600 focus:outline-none focus:border-neutral-500 font-sans text-xs"
+                placeholder="Key coursework, engineering projects, and technical foundations..."
+                disabled={isCreatePending}
+                className={ui.textarea}
               />
             </div>
 
-            <div className="md:col-span-2 flex justify-end">
+            <div className="md:col-span-2 flex justify-end pt-2">
               <button
                 type="submit"
                 disabled={isCreatePending}
-                className="py-2 px-5 rounded bg-white text-black font-semibold uppercase tracking-wider hover:bg-neutral-200 transition flex items-center gap-2 disabled:opacity-50"
+                className={ui.primaryBtn}
               >
-                {isCreatePending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Create Milestone'}
+                {isCreatePending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Saving...</span>
+                  </>
+                ) : (
+                  'Create Milestone'
+                )}
               </button>
             </div>
           </form>
         </div>
       )}
 
-      {/* Edit Card */}
+      {/* Edit Form Card */}
       {editingItem && (
-        <div className="p-6 rounded-lg border border-neutral-700 bg-neutral-900/90 font-mono text-xs space-y-4">
-          <div className="flex justify-between items-center pb-2 border-b border-neutral-800">
-            <span className="font-bold uppercase tracking-wider text-white">
-              Edit Education: {editingItem.institution}
-            </span>
-            <button onClick={() => setEditingItem(null)} className="text-neutral-500 hover:text-white">
+        <div className={`${ui.card} p-6 space-y-5 border-indigo-500/30`}>
+          <div className="flex justify-between items-center pb-3 border-b border-zinc-800/80">
+            <h2 className="text-sm font-semibold text-zinc-100">
+              Edit Education:{' '}
+              <span className="text-indigo-400">{editingItem.institution}</span>
+            </h2>
+            <button
+              type="button"
+              onClick={() => setEditingItem(null)}
+              className="p-1 rounded-lg text-zinc-500 hover:text-zinc-200 cursor-pointer"
+            >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <form action={updateAction} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form
+            key={editingItem.id}
+            action={updateAction}
+            className="grid grid-cols-1 md:grid-cols-2 gap-4"
+          >
             <input type="hidden" name="id" value={editingItem.id} />
 
             <div>
-              <label className="block text-neutral-400 mb-1">Institution *</label>
+              <label className={ui.label}>Institution *</label>
               <input
                 name="institution"
                 type="text"
                 required
                 defaultValue={editingItem.institution}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                disabled={isUpdatePending}
+                className={ui.input}
               />
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">Degree Title *</label>
+              <label className={ui.label}>Degree Title *</label>
               <input
                 name="degree"
                 type="text"
                 required
                 defaultValue={editingItem.degree}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                disabled={isUpdatePending}
+                className={ui.input}
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-neutral-400 mb-1">Field of Study *</label>
+              <label className={ui.label}>Field of Study *</label>
               <input
                 name="fieldOfStudy"
                 type="text"
                 required
                 defaultValue={editingItem.fieldOfStudy}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                disabled={isUpdatePending}
+                className={ui.input}
               />
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">Start Date *</label>
+              <label className={ui.label}>Start Date *</label>
               <input
                 name="startDate"
                 type="date"
                 required
                 defaultValue={formatDateForInput(editingItem.startDate)}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                disabled={isUpdatePending}
+                className={ui.input}
               />
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">End Date</label>
+              <label className={ui.label}>End Date</label>
               <input
                 name="endDate"
                 type="date"
                 defaultValue={formatDateForInput(editingItem.endDate)}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                disabled={isCurrentActive || isUpdatePending}
+                className={ui.input}
               />
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5 pt-1">
               <input
                 id="isCurrentEdit"
                 name="isCurrent"
                 type="checkbox"
-                defaultChecked={editingItem.isCurrent}
-                className="w-4 h-4 rounded bg-neutral-950 border-neutral-800 text-white focus:ring-0"
+                checked={isCurrentActive}
+                onChange={(e) => setIsCurrentActive(e.target.checked)}
+                className="w-4 h-4 rounded border-zinc-700 bg-zinc-900 text-indigo-600 focus:ring-indigo-500/30"
               />
-              <label htmlFor="isCurrentEdit" className="text-neutral-400 select-none">
-                Currently Enrolled / In Progress
+              <label
+                htmlFor="isCurrentEdit"
+                className="text-sm text-zinc-300 select-none cursor-pointer"
+              >
+                Currently enrolled / In progress
               </label>
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">Display Order</label>
+              <label className={ui.label}>Display Order</label>
               <input
                 name="displayOrder"
                 type="number"
                 defaultValue={editingItem.displayOrder}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                disabled={isUpdatePending}
+                className={ui.input}
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-neutral-400 mb-1">Program Details & Achievements</label>
+              <label className={ui.label}>Program Details & Achievements</label>
               <textarea
                 name="description"
                 rows={3}
                 defaultValue={editingItem.description || ''}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500 font-sans text-xs"
+                disabled={isUpdatePending}
+                className={ui.textarea}
               />
             </div>
 
-            <div className="md:col-span-2 flex justify-end gap-2">
+            <div className="md:col-span-2 flex justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setEditingItem(null)}
-                className="py-2 px-4 rounded bg-neutral-800 text-neutral-300 hover:bg-neutral-700 transition"
+                className={ui.secondaryBtn}
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isUpdatePending}
-                className="py-2 px-5 rounded bg-white text-black font-semibold uppercase tracking-wider hover:bg-neutral-200 transition flex items-center gap-2 disabled:opacity-50"
+                className={ui.primaryBtn}
               >
-                {isUpdatePending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Save Changes'}
+                {isUpdatePending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Saving...</span>
+                  </>
+                ) : (
+                  'Save Changes'
+                )}
               </button>
             </div>
           </form>
         </div>
       )}
 
-      {/* List */}
-      <div className="space-y-4 font-mono text-xs">
+      {/* Timeline List */}
+      <div className="space-y-4">
         {educations.length === 0 ? (
-          <div className="p-12 text-center text-neutral-600 border border-neutral-800/80 rounded-lg">
+          <div className={`${ui.card} p-12 text-center text-sm text-zinc-500`}>
             No academic qualifications recorded yet.
           </div>
         ) : (
           educations.map((edu) => (
             <div
               key={edu.id}
-              className="p-5 rounded-lg border border-neutral-800/80 bg-neutral-900/40 space-y-3 hover:border-neutral-700 transition-colors"
+              className={`${ui.card} p-6 space-y-4 hover:border-zinc-700/80 transition-colors`}
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-800/60 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <GraduationCap className="w-4 h-4 text-neutral-400" />
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0 mt-0.5">
+                    <GraduationCap className="w-5 h-5" />
+                  </div>
                   <div>
-                    <h3 className="font-bold text-white text-sm">{edu.degree}</h3>
-                    <p className="text-neutral-400">{edu.institution} &bull; {edu.fieldOfStudy}</p>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-semibold text-zinc-100 text-base">
+                        {edu.degree}
+                      </h3>
+                      {edu.isCurrent && (
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                          Current
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm text-zinc-400 mt-0.5">
+                      <span className="text-zinc-200 font-medium">{edu.institution}</span>{' '}
+                      &bull; {edu.fieldOfStudy}
+                    </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1 self-end sm:self-start">
                   <button
-                    onClick={() => {
-                      setEditingItem(edu)
-                      setIsCreating(false)
-                    }}
-                    className="p-1.5 rounded text-neutral-400 hover:text-white hover:bg-neutral-800 transition"
-                    title="Edit"
+                    type="button"
+                    onClick={() => startEditing(edu)}
+                    className={ui.editIconBtn}
+                    title="Edit education"
                   >
-                    <Edit2 className="w-3.5 h-3.5" />
+                    <Edit2 className="w-4 h-4" />
                   </button>
 
                   <form action={deleteAction}>
@@ -344,46 +443,46 @@ export default function EducationManager({ educations }: EducationManagerProps) 
                     <button
                       type="submit"
                       disabled={isDeletePending}
-                      className="p-1.5 rounded text-neutral-400 hover:text-red-400 hover:bg-neutral-800 transition disabled:opacity-50"
-                      title="Delete"
+                      className={ui.dangerIconBtn}
+                      title="Delete education"
                       onClick={(e) => {
                         if (!confirm(`Delete "${edu.degree}" at ${edu.institution}?`)) {
                           e.preventDefault()
                         }
                       }}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </form>
                 </div>
               </div>
 
               {edu.description && (
-                <p className="text-neutral-300 font-sans text-xs leading-relaxed">
+                <p className="text-sm text-zinc-300 leading-relaxed pl-0 sm:pl-[54px]">
                   {edu.description}
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-800/60 text-[11px] text-neutral-500">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-zinc-800/80 text-xs text-zinc-500">
                 <div className="flex items-center gap-1.5">
-                  <Calendar className="w-3 h-3 text-neutral-600" />
+                  <Calendar className="w-3.5 h-3.5 text-zinc-500" />
                   <span>
                     {new Date(edu.startDate).toLocaleDateString(undefined, {
                       year: 'numeric',
                       month: 'short',
                     })}{' '}
-                    -{' '}
+                    &ndash;{' '}
                     {edu.isCurrent
-                      ? 'Present (Enrolled)'
+                      ? 'Present'
                       : edu.endDate
-                      ? new Date(edu.endDate).toLocaleDateString(undefined, {
-                          year: 'numeric',
-                          month: 'short',
-                        })
-                      : 'Completed'}
+                        ? new Date(edu.endDate).toLocaleDateString(undefined, {
+                            year: 'numeric',
+                            month: 'short',
+                          })
+                        : 'Completed'}
                   </span>
                 </div>
-                <span>Order: #{edu.displayOrder}</span>
+                <span className="font-mono text-[11px]">Order #{edu.displayOrder}</span>
               </div>
             </div>
           ))

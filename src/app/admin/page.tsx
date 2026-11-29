@@ -1,178 +1,284 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
+import AdminPageHeader from './_components/AdminPageHeader'
 import {
+  LayoutDashboard,
   FolderGit2,
   Cpu,
   Mail,
   FileCheck,
-  ShieldAlert,
+  ShieldCheck,
   ArrowUpRight,
   Clock,
+  Plus,
+  User,
+  Upload,
 } from 'lucide-react'
 
+function getAuditBadgeStyle(action: string): string {
+  if (action.includes('DELETE') || action.includes('FAILED')) {
+    return 'bg-red-500/10 text-red-400 border-red-500/20'
+  }
+  if (action.includes('CREATE') || action.includes('UPLOAD') || action === 'ADMIN_LOGIN') {
+    return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+  }
+  if (action.includes('UPDATE') || action.includes('ACTIVATE') || action.includes('MARK_')) {
+    return 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20'
+  }
+  return 'bg-zinc-800 text-zinc-300 border-zinc-700'
+}
+
 async function DashboardMetrics() {
-  const [
-    totalProjects,
-    totalSkills,
-    unreadMessages,
-    activeCV,
-    recentLogs,
-  ] = await Promise.all([
-    prisma.project.count(),
-    prisma.skill.count(),
-    prisma.message.count({ where: { isRead: false } }),
-    prisma.cV.findFirst({ where: { isActive: true } }),
-    prisma.auditLog.findMany({
-      take: 10,
-      orderBy: { createdAt: 'desc' },
-      include: {
-        admin: {
-          select: { email: true },
+  const [totalProjects, totalSkills, unreadMessages, activeCV, recentLogs] =
+    await Promise.all([
+      prisma.project.count(),
+      prisma.skill.count(),
+      prisma.message.count({ where: { isRead: false } }),
+      prisma.cV.findFirst({ where: { isActive: true } }),
+      prisma.auditLog.findMany({
+        take: 10,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          admin: {
+            select: { email: true },
+          },
         },
-      },
-    }),
-  ])
+      }),
+    ])
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div className="border-b border-neutral-800/80 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl md:text-2xl font-bold font-mono tracking-tight text-white">
-            SYSTEM OVERVIEW
-          </h1>
-          <p className="text-xs font-mono text-neutral-400 mt-1">
-            Real-time telemetry and management controls
-          </p>
-        </div>
-        <div className="flex items-center gap-2 font-mono text-xs text-neutral-400">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>Database Online & Synchronized</span>
-        </div>
-      </div>
-
-      {/* Metrics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 font-mono">
-        <div className="p-5 rounded-lg border border-neutral-800 bg-neutral-900/60 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-neutral-400 mb-3">
-            <span className="text-xs uppercase tracking-wider">Total Projects</span>
-            <FolderGit2 className="w-4 h-4 text-neutral-400" />
+      <AdminPageHeader
+        title="Overview"
+        description="Monitor portfolio metrics, active resume status, and recent security audit events."
+        icon={LayoutDashboard}
+        actions={
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-medium text-emerald-400">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>PostgreSQL Connected</span>
           </div>
-          <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-white">{totalProjects}</span>
+        }
+      />
+
+      {/* KPI Metrics Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-[#111113] border border-zinc-800/80 rounded-xl p-5 hover:border-zinc-700/80 transition-colors flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-zinc-400">Total Projects</span>
+            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+              <FolderGit2 className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="flex items-end justify-between">
+            <span className="text-3xl font-semibold tracking-tight text-zinc-100">
+              {totalProjects}
+            </span>
             <Link
               href="/admin/projects"
-              className="text-[11px] text-neutral-400 hover:text-white flex items-center gap-0.5"
+              className="text-xs font-medium text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-1 transition-colors"
             >
-              Manage <ArrowUpRight className="w-3 h-3" />
+              <span>Manage</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>
 
-        <div className="p-5 rounded-lg border border-neutral-800 bg-neutral-900/60 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-neutral-400 mb-3">
-            <span className="text-xs uppercase tracking-wider">Technical Skills</span>
-            <Cpu className="w-4 h-4 text-neutral-400" />
+        <div className="bg-[#111113] border border-zinc-800/80 rounded-xl p-5 hover:border-zinc-700/80 transition-colors flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-zinc-400">Technical Skills</span>
+            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+              <Cpu className="w-4 h-4" />
+            </div>
           </div>
-          <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-white">{totalSkills}</span>
+          <div className="flex items-end justify-between">
+            <span className="text-3xl font-semibold tracking-tight text-zinc-100">
+              {totalSkills}
+            </span>
             <Link
               href="/admin/skills"
-              className="text-[11px] text-neutral-400 hover:text-white flex items-center gap-0.5"
+              className="text-xs font-medium text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-1 transition-colors"
             >
-              Manage <ArrowUpRight className="w-3 h-3" />
+              <span>Manage</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>
 
-        <div className="p-5 rounded-lg border border-neutral-800 bg-neutral-900/60 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-neutral-400 mb-3">
-            <span className="text-xs uppercase tracking-wider">Unread Inquiries</span>
-            <Mail className="w-4 h-4 text-neutral-400" />
+        <div className="bg-[#111113] border border-zinc-800/80 rounded-xl p-5 hover:border-zinc-700/80 transition-colors flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-zinc-400">Unread Inquiries</span>
+            <div
+              className={`w-8 h-8 rounded-lg border flex items-center justify-center ${
+                unreadMessages > 0
+                  ? 'bg-amber-500/10 border-amber-500/20 text-amber-400'
+                  : 'bg-zinc-800/80 border-zinc-700/60 text-zinc-400'
+              }`}
+            >
+              <Mail className="w-4 h-4" />
+            </div>
           </div>
-          <div className="flex items-baseline justify-between">
-            <span className={`text-2xl font-bold ${unreadMessages > 0 ? 'text-amber-400' : 'text-white'}`}>
+          <div className="flex items-end justify-between">
+            <span
+              className={`text-3xl font-semibold tracking-tight ${
+                unreadMessages > 0 ? 'text-amber-400' : 'text-zinc-100'
+              }`}
+            >
               {unreadMessages}
             </span>
             <Link
               href="/admin/messages"
-              className="text-[11px] text-neutral-400 hover:text-white flex items-center gap-0.5"
+              className="text-xs font-medium text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-1 transition-colors"
             >
-              View <ArrowUpRight className="w-3 h-3" />
+              <span>Inbox</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>
 
-        <div className="p-5 rounded-lg border border-neutral-800 bg-neutral-900/60 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-neutral-400 mb-3">
-            <span className="text-xs uppercase tracking-wider">Active CV</span>
-            <FileCheck className="w-4 h-4 text-neutral-400" />
+        <div className="bg-[#111113] border border-zinc-800/80 rounded-xl p-5 hover:border-zinc-700/80 transition-colors flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-zinc-400">Active CV Status</span>
+            <div
+              className={`w-8 h-8 rounded-lg border flex items-center justify-center ${
+                activeCV
+                  ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
+                  : 'bg-zinc-800/80 border-zinc-700/60 text-zinc-400'
+              }`}
+            >
+              <FileCheck className="w-4 h-4" />
+            </div>
           </div>
-          <div className="flex items-baseline justify-between">
-            <span className="text-xs font-medium text-emerald-400 truncate max-w-[130px]" title={activeCV?.fileName || 'No active CV'}>
+          <div className="flex items-end justify-between gap-2">
+            <span
+              className={`text-sm font-medium truncate ${
+                activeCV ? 'text-emerald-400' : 'text-zinc-500'
+              }`}
+              title={activeCV?.fileName || 'No active CV'}
+            >
               {activeCV ? activeCV.fileName : 'No active CV'}
             </span>
             <Link
               href="/admin/cv"
-              className="text-[11px] text-neutral-400 hover:text-white flex items-center gap-0.5"
+              className="text-xs font-medium text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-1 shrink-0 transition-colors"
             >
-              Update <ArrowUpRight className="w-3 h-3" />
+              <span>Update</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Audit Logs Table */}
-      <div className="rounded-lg border border-neutral-800/80 bg-neutral-900/40 overflow-hidden font-mono">
-        <div className="p-5 border-b border-neutral-800/80 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-neutral-400" />
-            <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-200">
-              Audit Event Log (Last 10 Events)
+      {/* Quick Shortcuts */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <Link
+          href="/admin/projects"
+          className="flex items-center justify-between p-4 rounded-xl bg-[#111113] border border-zinc-800/80 hover:border-indigo-500/40 hover:bg-zinc-900/70 transition-all group"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+              <Plus className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-zinc-100">Publish Project</p>
+              <p className="text-xs text-zinc-500">Add a case study & cover</p>
+            </div>
+          </div>
+          <ArrowUpRight className="w-4 h-4 text-zinc-600 group-hover:text-indigo-400 transition-colors" />
+        </Link>
+
+        <Link
+          href="/admin/cv"
+          className="flex items-center justify-between p-4 rounded-xl bg-[#111113] border border-zinc-800/80 hover:border-indigo-500/40 hover:bg-zinc-900/70 transition-all group"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+              <Upload className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-zinc-100">Upload Resume</p>
+              <p className="text-xs text-zinc-500">Manage PDF versions</p>
+            </div>
+          </div>
+          <ArrowUpRight className="w-4 h-4 text-zinc-600 group-hover:text-indigo-400 transition-colors" />
+        </Link>
+
+        <Link
+          href="/admin/profile"
+          className="flex items-center justify-between p-4 rounded-xl bg-[#111113] border border-zinc-800/80 hover:border-indigo-500/40 hover:bg-zinc-900/70 transition-all group"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+              <User className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-zinc-100">Update Bio</p>
+              <p className="text-xs text-zinc-500">Edit headline & links</p>
+            </div>
+          </div>
+          <ArrowUpRight className="w-4 h-4 text-zinc-600 group-hover:text-indigo-400 transition-colors" />
+        </Link>
+      </div>
+
+      {/* Audit Log Table */}
+      <div className="bg-[#111113] border border-zinc-800/80 rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-zinc-800/80 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck className="w-4 h-4 text-indigo-400" />
+            <h2 className="text-sm font-semibold text-zinc-100">
+              Recent Activity & Audit Log
             </h2>
           </div>
-          <span className="text-[10px] text-neutral-500 uppercase tracking-widest">
-            Cryptographic Integrity Active
-          </span>
+          <span className="text-xs text-zinc-500">Latest 10 events</span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-neutral-950/80 text-neutral-400 text-[10px] uppercase tracking-wider border-b border-neutral-800/80">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-zinc-950/70 text-zinc-400 text-xs font-medium border-b border-zinc-800/80">
               <tr>
-                <th className="px-5 py-3 font-semibold">Action</th>
-                <th className="px-5 py-3 font-semibold">Entity Type</th>
-                <th className="px-5 py-3 font-semibold">Entity ID</th>
-                <th className="px-5 py-3 font-semibold">Initiator</th>
-                <th className="px-5 py-3 font-semibold">Timestamp</th>
+                <th className="px-6 py-3">Action</th>
+                <th className="px-6 py-3">Resource</th>
+                <th className="px-6 py-3">Entity ID</th>
+                <th className="px-6 py-3">Admin</th>
+                <th className="px-6 py-3">Timestamp</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-800/60 text-neutral-300">
+            <tbody className="divide-y divide-zinc-800/60">
               {recentLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-5 py-6 text-center text-neutral-600">
-                    No audit records logged yet.
+                  <td colSpan={5} className="px-6 py-10 text-center text-sm text-zinc-500">
+                    No audit events recorded yet.
                   </td>
                 </tr>
               ) : (
                 recentLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-neutral-900/40 transition-colors">
-                    <td className="px-5 py-3 font-semibold text-neutral-200">
-                      <span className="px-2 py-0.5 rounded text-[10px] bg-neutral-800 border border-neutral-700/60 text-neutral-300">
+                  <tr
+                    key={log.id}
+                    className="hover:bg-zinc-900/50 transition-colors"
+                  >
+                    <td className="px-6 py-3.5">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-mono font-medium border ${getAuditBadgeStyle(
+                          log.action
+                        )}`}
+                      >
                         {log.action}
                       </span>
                     </td>
-                    <td className="px-5 py-3 text-neutral-400">{log.entityType}</td>
-                    <td className="px-5 py-3 text-neutral-500 text-[11px]">
-                      {log.entityId ? log.entityId.slice(0, 12) + '...' : '—'}
+                    <td className="px-6 py-3.5 text-zinc-300 text-xs font-medium">
+                      {log.entityType}
                     </td>
-                    <td className="px-5 py-3 text-neutral-400 text-[11px]">
+                    <td className="px-6 py-3.5 text-zinc-500 text-xs font-mono">
+                      {log.entityId ? `${log.entityId.slice(0, 12)}…` : '—'}
+                    </td>
+                    <td className="px-6 py-3.5 text-zinc-400 text-xs">
                       {log.admin?.email ?? 'System'}
                     </td>
-                    <td className="px-5 py-3 text-neutral-500 text-[11px] whitespace-nowrap flex items-center gap-1.5">
-                      <Clock className="w-3 h-3 text-neutral-600" />
-                      {new Date(log.createdAt).toLocaleString()}
+                    <td className="px-6 py-3.5 text-zinc-500 text-xs whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-zinc-600" />
+                        {new Date(log.createdAt).toLocaleString()}
+                      </span>
                     </td>
                   </tr>
                 ))
@@ -189,9 +295,7 @@ export default function AdminDashboardPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-8 font-mono text-xs text-neutral-500 flex items-center justify-center">
-          Loading system telemetry...
-        </div>
+        <div className="p-8 text-sm text-zinc-500">Loading dashboard metrics...</div>
       }
     >
       <DashboardMetrics />
