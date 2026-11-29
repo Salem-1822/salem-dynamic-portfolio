@@ -1,18 +1,20 @@
 'use client'
 
-import { useState, useEffect, useActionState } from 'react'
+import { useState } from 'react'
 import {
   createProjectAction,
   updateProjectAction,
   deleteProjectAction,
   type ProjectActionResult,
 } from './actions'
+import FeedbackBanner from '../_components/FeedbackBanner'
+import FileDropzone from '../_components/FileDropzone'
+import { useAdminAction } from '../_components/useAdminAction'
+import { ui } from '../_components/uiClasses'
 import {
   Plus,
   Trash2,
   Edit2,
-  CheckCircle2,
-  AlertCircle,
   X,
   Loader2,
   FolderGit2,
@@ -21,7 +23,6 @@ import {
   Star,
   Tag,
   Image as ImageIcon,
-  Upload,
 } from 'lucide-react'
 import { Project, ProjectSkill, ProjectStatus, Skill } from '@prisma/client'
 
@@ -36,6 +37,28 @@ interface ProjectManagerProps {
 
 const STATUSES: ProjectStatus[] = ['COMPLETED', 'IN_PROGRESS', 'ARCHIVED']
 
+function statusLabel(status: ProjectStatus): string {
+  switch (status) {
+    case 'COMPLETED':
+      return 'Completed'
+    case 'IN_PROGRESS':
+      return 'In Progress'
+    case 'ARCHIVED':
+      return 'Archived'
+  }
+}
+
+function statusBadgeClass(status: ProjectStatus): string {
+  switch (status) {
+    case 'COMPLETED':
+      return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+    case 'IN_PROGRESS':
+      return 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+    case 'ARCHIVED':
+      return 'bg-zinc-900/90 text-zinc-400 border-zinc-700/80'
+  }
+}
+
 function slugifyClient(value: string): string {
   return value
     .toLowerCase()
@@ -43,17 +66,6 @@ function slugifyClient(value: string): string {
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-}
-
-function statusBadgeClass(status: ProjectStatus): string {
-  switch (status) {
-    case 'COMPLETED':
-      return 'bg-emerald-950/70 text-emerald-300 border-emerald-800/80'
-    case 'IN_PROGRESS':
-      return 'bg-amber-950/70 text-amber-300 border-amber-800/80'
-    case 'ARCHIVED':
-      return 'bg-neutral-900 text-neutral-400 border-neutral-700/80'
-  }
 }
 
 export default function ProjectManager({
@@ -64,7 +76,6 @@ export default function ProjectManager({
   const [editingItem, setEditingItem] = useState<ProjectWithSkills | null>(null)
   const [statusFilter, setStatusFilter] = useState<string>('ALL')
 
-  // Controlled form fields so create/edit transitions never show stale values
   const [title, setTitle] = useState('')
   const [slug, setSlug] = useState('')
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false)
@@ -76,49 +87,39 @@ export default function ProjectManager({
   const [status, setStatus] = useState<ProjectStatus>('COMPLETED')
   const [displayOrder, setDisplayOrder] = useState(0)
   const [selectedSkillIds, setSelectedSkillIds] = useState<string[]>([])
-  const [filePreviewName, setFilePreviewName] = useState<string | null>(null)
+  const [dropzoneError, setDropzoneError] = useState<string | null>(null)
+  const [dropzoneKey, setDropzoneKey] = useState(0)
 
-  const [banner, setBanner] = useState<{ type: 'success' | 'error'; text: string } | null>(
-    null
-  )
+  const [banner, setBanner] = useState<{
+    type: 'success' | 'error'
+    text: string
+  } | null>(null)
 
-  const [createState, createAction, isCreatePending] = useActionState(
-    createProjectAction,
-    null
-  )
-  const [updateState, updateAction, isUpdatePending] = useActionState(
-    updateProjectAction,
-    null
-  )
-  const [deleteState, deleteAction, isDeletePending] = useActionState(
-    deleteProjectAction,
-    null
-  )
-
-  const applyActionFeedback = (state: ProjectActionResult | null, closeOnSuccess: boolean) => {
-    if (!state) return
-    if (state.success && state.message) {
-      setBanner({ type: 'success', text: state.message })
+  const handleFeedback = (res: ProjectActionResult, closeOnSuccess: boolean) => {
+    if (res.success && res.message) {
+      setBanner({ type: 'success', text: res.message })
       if (closeOnSuccess) {
         setMode('idle')
         setEditingItem(null)
+        setDropzoneKey((k) => k + 1)
       }
-    } else if (!state.success && state.error) {
-      setBanner({ type: 'error', text: state.error })
+    } else if (!res.success && res.error) {
+      setBanner({ type: 'error', text: res.error })
     }
   }
 
-  useEffect(() => {
-    applyActionFeedback(createState, true)
-  }, [createState])
-
-  useEffect(() => {
-    applyActionFeedback(updateState, true)
-  }, [updateState])
-
-  useEffect(() => {
-    applyActionFeedback(deleteState, false)
-  }, [deleteState])
+  const [, createAction, isCreatePending] = useAdminAction(
+    createProjectAction,
+    (res) => handleFeedback(res, true)
+  )
+  const [, updateAction, isUpdatePending] = useAdminAction(
+    updateProjectAction,
+    (res) => handleFeedback(res, true)
+  )
+  const [, deleteAction, isDeletePending] = useAdminAction(
+    deleteProjectAction,
+    (res) => handleFeedback(res, false)
+  )
 
   const openCreateForm = () => {
     if (mode === 'create') {
@@ -126,6 +127,7 @@ export default function ProjectManager({
       return
     }
     setBanner(null)
+    setDropzoneError(null)
     setEditingItem(null)
     setTitle('')
     setSlug('')
@@ -138,12 +140,13 @@ export default function ProjectManager({
     setStatus('COMPLETED')
     setDisplayOrder(0)
     setSelectedSkillIds([])
-    setFilePreviewName(null)
+    setDropzoneKey((k) => k + 1)
     setMode('create')
   }
 
   const openEditForm = (project: ProjectWithSkills) => {
     setBanner(null)
+    setDropzoneError(null)
     setEditingItem(project)
     setTitle(project.title)
     setSlug(project.slug)
@@ -156,7 +159,7 @@ export default function ProjectManager({
     setStatus(project.status)
     setDisplayOrder(project.displayOrder)
     setSelectedSkillIds(project.skills.map((s) => s.skillId))
-    setFilePreviewName(null)
+    setDropzoneKey((k) => k + 1)
     setMode('edit')
   }
 
@@ -187,59 +190,40 @@ export default function ProjectManager({
 
   return (
     <div className="space-y-6">
-      {/* Feedback Banner */}
       {banner && (
-        <div
-          className={`p-4 rounded-md text-xs font-mono flex items-center justify-between gap-2 border ${
-            banner.type === 'success'
-              ? 'bg-emerald-950/60 border-emerald-800/80 text-emerald-300'
-              : 'bg-red-950/60 border-red-800/80 text-red-300'
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            {banner.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-            )}
-            <span>{banner.text}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setBanner(null)}
-            className="text-neutral-400 hover:text-white cursor-pointer"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        <FeedbackBanner
+          type={banner.type}
+          message={banner.text}
+          onDismiss={() => setBanner(null)}
+        />
       )}
 
-      {/* Control Bar */}
+      {/* Filter Bar + CTA */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
+        <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={() => setStatusFilter('ALL')}
-            className={`px-3 py-1.5 rounded transition cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
               statusFilter === 'ALL'
-                ? 'bg-white text-black font-semibold'
-                : 'bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white'
+                ? 'bg-indigo-600 text-white border-indigo-500'
+                : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70'
             }`}
           >
-            ALL ({projects.length})
+            All ({projects.length})
           </button>
           {STATUSES.map((st) => (
             <button
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded transition cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
                 statusFilter === st
-                  ? 'bg-white text-black font-semibold'
-                  : 'bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white'
+                  ? 'bg-indigo-600 text-white border-indigo-500'
+                  : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70'
               }`}
             >
-              {st} ({projects.filter((p) => p.status === st).length})
+              {statusLabel(st)} ({projects.filter((p) => p.status === st).length})
             </button>
           ))}
         </div>
@@ -247,44 +231,63 @@ export default function ProjectManager({
         <button
           type="button"
           onClick={openCreateForm}
-          className="px-4 py-2 rounded bg-white text-black font-mono text-xs font-semibold uppercase tracking-wider hover:bg-neutral-200 transition flex items-center gap-2 shrink-0 cursor-pointer"
+          className={mode === 'create' ? ui.secondaryBtn : ui.primaryBtn}
         >
-          {mode === 'create' ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-          <span>{mode === 'create' ? 'Cancel' : 'Add Project'}</span>
+          {mode === 'create' ? (
+            <>
+              <X className="w-4 h-4" />
+              <span>Cancel</span>
+            </>
+          ) : (
+            <>
+              <Plus className="w-4 h-4" />
+              <span>Add Project</span>
+            </>
+          )}
         </button>
       </div>
 
       {/* Create / Edit Form Card */}
       {mode !== 'idle' && (
-        <div className="p-6 rounded-lg border border-neutral-700 bg-neutral-900/90 font-mono text-xs space-y-4">
-          <div className="flex justify-between items-center pb-2 border-b border-neutral-800">
-            <span className="font-bold uppercase tracking-wider text-white">
-              {mode === 'create'
-                ? 'Create New Project'
-                : `Edit Project: ${editingItem?.title}`}
-            </span>
+        <div
+          className={`${ui.card} p-6 space-y-5 ${
+            mode === 'edit' ? 'border-indigo-500/30' : ''
+          }`}
+        >
+          <div className="flex justify-between items-center pb-3 border-b border-zinc-800/80">
+            <h2 className="text-sm font-semibold text-zinc-100">
+              {mode === 'create' ? (
+                'Create New Project'
+              ) : (
+                <>
+                  Edit Project:{' '}
+                  <span className="text-indigo-400">{editingItem?.title}</span>
+                </>
+              )}
+            </h2>
             <button
               type="button"
               onClick={() => {
                 setMode('idle')
                 setEditingItem(null)
               }}
-              className="text-neutral-500 hover:text-white cursor-pointer"
+              className="p-1 rounded-lg text-zinc-500 hover:text-zinc-200 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           <form
+            key={`${mode}-${editingItem?.id ?? 'new'}`}
             action={mode === 'create' ? createAction : updateAction}
-            className="grid grid-cols-1 md:grid-cols-2 gap-4"
+            className="grid grid-cols-1 md:grid-cols-2 gap-5"
           >
             {mode === 'edit' && editingItem && (
               <input type="hidden" name="id" value={editingItem.id} />
             )}
 
             <div>
-              <label className="block text-neutral-400 mb-1">Project Title *</label>
+              <label className={ui.label}>Project Title *</label>
               <input
                 name="title"
                 type="text"
@@ -293,13 +296,16 @@ export default function ProjectManager({
                 onChange={(e) => handleTitleChange(e.target.value)}
                 placeholder="e.g. HotelBooking Platform"
                 disabled={isPending}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 placeholder-neutral-600 focus:outline-none focus:border-neutral-500"
+                className={ui.input}
               />
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">
-                URL Slug * <span className="text-[10px] text-neutral-500">(auto-slugified, editable)</span>
+              <label className={ui.label}>
+                URL Slug *{' '}
+                <span className="text-zinc-500 font-normal">
+                  (auto-slugified, editable)
+                </span>
               </label>
               <input
                 name="slug"
@@ -309,107 +315,119 @@ export default function ProjectManager({
                 onChange={(e) => handleSlugChange(e.target.value)}
                 placeholder="hotelbooking-platform"
                 disabled={isPending}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 placeholder-neutral-600 focus:outline-none focus:border-neutral-500"
+                className={`${ui.input} font-mono text-xs`}
               />
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">Project Status *</label>
+              <label className={ui.label}>Status *</label>
               <select
                 name="status"
                 required
                 value={status}
                 onChange={(e) => setStatus(e.target.value as ProjectStatus)}
                 disabled={isPending}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                className={ui.select}
               >
                 {STATUSES.map((st) => (
                   <option key={st} value={st}>
-                    {st}
+                    {statusLabel(st)} ({st})
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">Display Order</label>
+              <label className={ui.label}>Display Order</label>
               <input
                 name="displayOrder"
                 type="number"
                 value={displayOrder}
                 onChange={(e) => setDisplayOrder(Number(e.target.value) || 0)}
                 disabled={isPending}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 focus:outline-none focus:border-neutral-500"
+                className={ui.input}
               />
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">GitHub Repository URL</label>
+              <label className={ui.label}>GitHub Repository URL</label>
               <input
                 name="githubUrl"
-                type="url"
+                type="text"
                 value={githubUrl}
                 onChange={(e) => setGithubUrl(e.target.value)}
                 placeholder="https://github.com/Salem-1822/..."
                 disabled={isPending}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 placeholder-neutral-600 focus:outline-none focus:border-neutral-500"
+                className={`${ui.input} font-mono text-xs`}
               />
             </div>
 
             <div>
-              <label className="block text-neutral-400 mb-1">Live Deployment URL</label>
+              <label className={ui.label}>Live Deployment URL</label>
               <input
                 name="liveUrl"
-                type="url"
+                type="text"
                 value={liveUrl}
                 onChange={(e) => setLiveUrl(e.target.value)}
                 placeholder="https://example.com"
                 disabled={isPending}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 placeholder-neutral-600 focus:outline-none focus:border-neutral-500"
+                className={`${ui.input} font-mono text-xs`}
               />
             </div>
 
-            {/* Cover Image Upload or Direct URL */}
-            <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded bg-neutral-950/70 border border-neutral-800">
-              <div>
-                <label className="block text-neutral-400 mb-1.5 flex items-center gap-1.5">
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>Upload Cover Image (Cloudinary)</span>
-                </label>
-                <input
-                  name="coverImage"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
-                  disabled={isPending}
-                  onChange={(e) =>
-                    setFilePreviewName(e.target.files?.[0]?.name ?? null)
-                  }
-                  className="w-full text-[11px] text-neutral-400 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border file:border-neutral-700 file:text-[11px] file:font-mono file:bg-neutral-900 file:text-neutral-200 hover:file:bg-neutral-800 cursor-pointer"
-                />
-                <p className="text-[10px] text-neutral-500 mt-1">
-                  {filePreviewName
-                    ? `Selected: ${filePreviewName} (overrides URL below)`
-                    : 'Optional. Max 5MB (JPEG, PNG, WebP, GIF, AVIF).'}
-                </p>
-              </div>
+            {/* Cover Image Dropzone + Direct URL */}
+            <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5 p-4 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
+              <FileDropzone
+                key={dropzoneKey}
+                name="coverImage"
+                mode="image"
+                accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                maxBytes={5 * 1024 * 1024}
+                disabled={isPending}
+                label="Upload Cover Image (Cloudinary)"
+                hint="JPEG, PNG, WebP, GIF, or AVIF up to 5MB"
+                onValidationError={setDropzoneError}
+              />
 
-              <div>
-                <label className="block text-neutral-400 mb-1.5">
-                  Or Direct Cover Image URL
-                </label>
-                <input
-                  name="imageUrl"
-                  type="url"
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="https://images.unsplash.com/..."
-                  disabled={isPending}
-                  className="w-full px-3 py-2 rounded bg-neutral-900 border border-neutral-800 text-neutral-100 placeholder-neutral-600 focus:outline-none focus:border-neutral-500"
-                />
+              <div className="space-y-3">
+                <div>
+                  <label className={ui.label}>Or Direct Cover Image URL</label>
+                  <input
+                    name="imageUrl"
+                    type="text"
+                    value={imageUrl}
+                    onChange={(e) => setImageUrl(e.target.value)}
+                    placeholder="https://images.unsplash.com/..."
+                    disabled={isPending}
+                    className={`${ui.input} font-mono text-xs`}
+                  />
+                  <p className="text-[11px] text-zinc-500 mt-1.5">
+                    Uploading a file takes priority over the URL field.
+                  </p>
+                </div>
+
+                {imageUrl && (
+                  <div className="flex items-center gap-3 p-2.5 rounded-lg bg-zinc-900 border border-zinc-800">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={imageUrl}
+                      alt="Current cover preview"
+                      className="w-12 h-12 rounded-md object-cover border border-zinc-700 shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-medium text-zinc-300">
+                        Current Cover URL
+                      </p>
+                      <p className="text-[11px] font-mono text-zinc-500 truncate">
+                        {imageUrl}
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
-            <div className="md:col-span-2 flex items-center gap-2">
+            <div className="md:col-span-2 flex items-center gap-2.5">
               <input
                 id="projectFeatured"
                 name="featured"
@@ -417,42 +435,45 @@ export default function ProjectManager({
                 checked={featured}
                 onChange={(e) => setFeatured(e.target.checked)}
                 disabled={isPending}
-                className="w-4 h-4 rounded bg-neutral-950 border-neutral-800 text-white focus:ring-0"
+                className="w-4 h-4 rounded border-zinc-700 bg-zinc-900 text-indigo-600 focus:ring-indigo-500/30"
               />
-              <label htmlFor="projectFeatured" className="text-neutral-300 select-none cursor-pointer">
-                Featured Project (prioritized on public portfolio homepage)
+              <label
+                htmlFor="projectFeatured"
+                className="text-sm text-zinc-300 select-none cursor-pointer"
+              >
+                Featured project (highlighted on public portfolio homepage)
               </label>
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-neutral-400 mb-1">Description *</label>
+              <label className={ui.label}>Description *</label>
               <textarea
                 name="description"
                 rows={4}
                 required
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Architecture overview, key features, security implementation..."
+                placeholder="Architecture overview, key capabilities, and security design..."
                 disabled={isPending}
-                className="w-full px-3 py-2 rounded bg-neutral-950 border border-neutral-800 text-neutral-100 placeholder-neutral-600 focus:outline-none focus:border-neutral-500 font-sans text-xs"
+                className={ui.textarea}
               />
             </div>
 
             {/* Multi-Select Skills */}
-            <div className="md:col-span-2 border-t border-neutral-800 pt-3">
-              <label className="block text-neutral-400 mb-2 uppercase tracking-wider text-[11px]">
-                Link Technical Stack ({selectedSkillIds.length} selected)
+            <div className="md:col-span-2 border-t border-zinc-800/80 pt-4">
+              <label className={ui.label}>
+                Linked Technical Stack ({selectedSkillIds.length} selected)
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-2 rounded bg-neutral-950 border border-neutral-800">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-3 rounded-lg bg-zinc-950/60 border border-zinc-800/80">
                 {allSkills.map((skill) => {
                   const isSelected = selectedSkillIds.includes(skill.id)
                   return (
                     <label
                       key={skill.id}
-                      className={`flex items-center gap-2 p-2 rounded cursor-pointer transition select-none text-[11px] ${
+                      className={`flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer transition-colors select-none text-xs border ${
                         isSelected
-                          ? 'bg-neutral-800 text-white font-semibold'
-                          : 'text-neutral-400 hover:text-white hover:bg-neutral-900'
+                          ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-300 font-medium'
+                          : 'bg-zinc-900/60 border-zinc-800/80 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
                       }`}
                     >
                       <input
@@ -461,7 +482,7 @@ export default function ProjectManager({
                         value={skill.id}
                         checked={isSelected}
                         onChange={() => toggleSkill(skill.id)}
-                        className="rounded border-neutral-700 bg-neutral-900 text-white focus:ring-0"
+                        className="rounded border-zinc-700 bg-zinc-900 text-indigo-600 focus:ring-indigo-500/30"
                       />
                       <span className="truncate">{skill.name}</span>
                     </label>
@@ -470,26 +491,26 @@ export default function ProjectManager({
               </div>
             </div>
 
-            <div className="md:col-span-2 flex justify-end gap-2 pt-2">
+            <div className="md:col-span-2 flex justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => {
                   setMode('idle')
                   setEditingItem(null)
                 }}
-                className="py-2 px-4 rounded bg-neutral-800 text-neutral-300 hover:bg-neutral-700 transition cursor-pointer"
+                className={ui.secondaryBtn}
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                disabled={isPending}
-                className="py-2 px-5 rounded bg-white text-black font-semibold uppercase tracking-wider hover:bg-neutral-200 transition flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                disabled={isPending || !!dropzoneError}
+                className={ui.primaryBtn}
               >
                 {isPending ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Saving...</span>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Saving Project...</span>
                   </>
                 ) : mode === 'create' ? (
                   'Create Project'
@@ -502,57 +523,58 @@ export default function ProjectManager({
         </div>
       )}
 
-      {/* Projects List */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 font-mono text-xs">
+      {/* Projects Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {filteredProjects.length === 0 ? (
-          <div className="col-span-full p-12 text-center text-neutral-600 border border-neutral-800/80 rounded-lg">
+          <div
+            className={`${ui.card} col-span-full p-12 text-center text-sm text-zinc-500`}
+          >
             No projects found matching this filter.
           </div>
         ) : (
           filteredProjects.map((project) => (
             <div
               key={project.id}
-              className="rounded-lg border border-neutral-800/80 bg-neutral-900/40 overflow-hidden flex flex-col justify-between hover:border-neutral-700 transition-colors"
+              className={`${ui.card} overflow-hidden flex flex-col justify-between hover:border-zinc-700/80 transition-colors`}
             >
               <div>
-                {/* Cover Preview Header */}
-                <div className="relative h-40 bg-neutral-950 border-b border-neutral-800/80 overflow-hidden flex items-center justify-center">
+                <div className="relative h-44 bg-zinc-950 border-b border-zinc-800/80 overflow-hidden flex items-center justify-center">
                   {project.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={project.imageUrl}
                       alt={project.title}
-                      className="w-full h-full object-cover opacity-85"
+                      className="w-full h-full object-cover opacity-90"
                     />
                   ) : (
-                    <div className="flex flex-col items-center gap-1.5 text-neutral-700">
-                      <ImageIcon className="w-6 h-6" />
-                      <span className="text-[10px] uppercase tracking-widest">No Cover Image</span>
+                    <div className="flex flex-col items-center gap-2 text-zinc-600">
+                      <ImageIcon className="w-7 h-7" />
+                      <span className="text-xs font-medium">No Cover Image</span>
                     </div>
                   )}
 
                   <div className="absolute top-3 left-3 flex items-center gap-1.5">
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-semibold border backdrop-blur-sm ${statusBadgeClass(
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-medium border backdrop-blur-md ${statusBadgeClass(
                         project.status
                       )}`}
                     >
-                      {project.status}
+                      {statusLabel(project.status)}
                     </span>
                     {project.featured && (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-white text-black flex items-center gap-1">
-                        <Star className="w-3 h-3 fill-black" />
-                        FEATURED
+                      <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-indigo-600/90 text-white border border-indigo-400/30 backdrop-blur-md inline-flex items-center gap-1">
+                        <Star className="w-3 h-3 fill-white" />
+                        Featured
                       </span>
                     )}
                   </div>
 
-                  <div className="absolute top-3 right-3 flex items-center gap-1 bg-black/75 backdrop-blur-sm p-1 rounded border border-neutral-800">
+                  <div className="absolute top-3 right-3 flex items-center gap-1 bg-zinc-950/85 backdrop-blur-md p-1 rounded-lg border border-zinc-800">
                     <button
                       type="button"
                       onClick={() => openEditForm(project)}
-                      className="p-1.5 rounded text-neutral-300 hover:text-white hover:bg-neutral-800 transition cursor-pointer"
-                      title="Edit Project"
+                      className={ui.editIconBtn}
+                      title="Edit project"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
@@ -562,8 +584,8 @@ export default function ProjectManager({
                       <button
                         type="submit"
                         disabled={isDeletePending}
-                        className="p-1.5 rounded text-neutral-300 hover:text-red-400 hover:bg-neutral-800 transition disabled:opacity-50 cursor-pointer"
-                        title="Delete Project"
+                        className={ui.dangerIconBtn}
+                        title="Delete project"
                         onClick={(e) => {
                           if (!confirm(`Delete project "${project.title}"?`)) {
                             e.preventDefault()
@@ -576,29 +598,30 @@ export default function ProjectManager({
                   </div>
                 </div>
 
-                {/* Details Body */}
                 <div className="p-5 space-y-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <FolderGit2 className="w-4 h-4 text-neutral-400 shrink-0" />
-                      <h3 className="font-bold text-white text-sm truncate">
+                      <FolderGit2 className="w-4 h-4 text-indigo-400 shrink-0" />
+                      <h3 className="font-semibold text-zinc-100 text-base truncate">
                         {project.title}
                       </h3>
                     </div>
-                    <p className="text-[11px] text-neutral-500 mt-0.5">/{project.slug}</p>
+                    <p className="text-xs font-mono text-zinc-500 mt-0.5">
+                      /{project.slug}
+                    </p>
                   </div>
 
-                  <p className="text-neutral-300 font-sans text-xs leading-relaxed line-clamp-3">
+                  <p className="text-zinc-300 text-sm leading-relaxed line-clamp-3">
                     {project.description}
                   </p>
 
                   {project.skills.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      <Tag className="w-3 h-3 text-neutral-500 mr-0.5" />
+                      <Tag className="w-3.5 h-3.5 text-zinc-500 mr-0.5" />
                       {project.skills.map(({ skill }) => (
                         <span
                           key={skill.id}
-                          className="px-2 py-0.5 rounded text-[10px] bg-neutral-800 border border-neutral-700/60 text-neutral-300"
+                          className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-zinc-900 border border-zinc-800 text-zinc-300"
                         >
                           {skill.name}
                         </span>
@@ -608,15 +631,14 @@ export default function ProjectManager({
                 </div>
               </div>
 
-              {/* Footer Links & Order */}
-              <div className="px-5 py-3 border-t border-neutral-800/60 bg-neutral-950/40 flex items-center justify-between text-[11px] text-neutral-400">
-                <div className="flex items-center gap-3">
+              <div className="px-5 py-3.5 border-t border-zinc-800/80 bg-zinc-950/40 flex items-center justify-between text-xs text-zinc-400">
+                <div className="flex items-center gap-4">
                   {project.githubUrl && (
                     <a
                       href={project.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-1 hover:text-white transition"
+                      className="inline-flex items-center gap-1.5 hover:text-indigo-400 transition-colors"
                     >
                       <GitBranch className="w-3.5 h-3.5" />
                       <span>Source</span>
@@ -627,18 +649,20 @@ export default function ProjectManager({
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-1 hover:text-white transition"
+                      className="inline-flex items-center gap-1.5 hover:text-indigo-400 transition-colors"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
-                      <span>Live</span>
+                      <span>Live Demo</span>
                     </a>
                   )}
                   {!project.githubUrl && !project.liveUrl && (
-                    <span className="text-neutral-600">No external links</span>
+                    <span className="text-zinc-600">No external links</span>
                   )}
                 </div>
 
-                <span className="text-neutral-500">Order: #{project.displayOrder}</span>
+                <span className="font-mono text-[11px] text-zinc-500">
+                  Order #{project.displayOrder}
+                </span>
               </div>
             </div>
           ))

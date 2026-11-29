@@ -1,18 +1,18 @@
 'use client'
 
-import { useState, useEffect, useActionState } from 'react'
+import { useState } from 'react'
 import {
   toggleMessageReadAction,
   deleteMessageAction,
   type MessageActionResult,
 } from './actions'
+import FeedbackBanner from '../_components/FeedbackBanner'
+import { useAdminAction } from '../_components/useAdminAction'
+import { ui } from '../_components/uiClasses'
 import {
   Mail,
   MailOpen,
   Trash2,
-  CheckCircle2,
-  AlertCircle,
-  X,
   Clock,
   Reply,
   Inbox,
@@ -36,37 +36,26 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
     text: string
   } | null>(null)
 
-  const [toggleState, toggleAction, isTogglePending] = useActionState(
-    toggleMessageReadAction,
-    null
-  )
-  const [deleteState, deleteAction, isDeletePending] = useActionState(
-    deleteMessageAction,
-    null
-  )
-
-  const applyFeedback = (state: MessageActionResult | null) => {
-    if (!state) return
-    if (state.success && state.message) {
-      setBanner({ type: 'success', text: state.message })
-      if (state.deletedId && state.deletedId === selectedId) {
-        const remaining = messages.filter((m) => m.id !== state.deletedId)
+  const handleFeedback = (res: MessageActionResult) => {
+    if (res.success && res.message) {
+      setBanner({ type: 'success', text: res.message })
+      if (res.deletedId && res.deletedId === selectedId) {
+        const remaining = messages.filter((m) => m.id !== res.deletedId)
         setSelectedId(remaining[0]?.id ?? null)
       }
-    } else if (!state.success && state.error) {
-      setBanner({ type: 'error', text: state.error })
+    } else if (!res.success && res.error) {
+      setBanner({ type: 'error', text: res.error })
     }
   }
 
-  useEffect(() => {
-    applyFeedback(toggleState)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [toggleState])
-
-  useEffect(() => {
-    applyFeedback(deleteState)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deleteState])
+  const [, toggleAction, isTogglePending] = useAdminAction(
+    toggleMessageReadAction,
+    handleFeedback
+  )
+  const [, deleteAction, isDeletePending] = useAdminAction(
+    deleteMessageAction,
+    handleFeedback
+  )
 
   const unreadCount = messages.filter((m) => !m.isRead).length
   const readCount = messages.length - unreadCount
@@ -81,58 +70,39 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
     messages.find((m) => m.id === selectedId) ?? filteredMessages[0] ?? null
 
   return (
-    <div className="space-y-6 font-mono text-xs">
-      {/* Feedback Banner */}
+    <div className="space-y-6">
       {banner && (
-        <div
-          className={`p-4 rounded-md flex items-center justify-between gap-2 border ${
-            banner.type === 'success'
-              ? 'bg-emerald-950/60 border-emerald-800/80 text-emerald-300'
-              : 'bg-red-950/60 border-red-800/80 text-red-300'
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            {banner.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-            )}
-            <span>{banner.text}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setBanner(null)}
-            className="text-neutral-400 hover:text-white cursor-pointer"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        <FeedbackBanner
+          type={banner.type}
+          message={banner.text}
+          onDismiss={() => setBanner(null)}
+        />
       )}
 
-      {/* Filter & Unread Telemetry Header */}
+      {/* Filter Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setFilter('ALL')}
-            className={`px-3 py-1.5 rounded transition cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
               filter === 'ALL'
-                ? 'bg-white text-black font-semibold'
-                : 'bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white'
+                ? 'bg-indigo-600 text-white border-indigo-500'
+                : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70'
             }`}
           >
-            ALL ({messages.length})
+            All ({messages.length})
           </button>
           <button
             type="button"
             onClick={() => setFilter('UNREAD')}
-            className={`px-3 py-1.5 rounded transition cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border inline-flex items-center gap-1.5 ${
               filter === 'UNREAD'
-                ? 'bg-white text-black font-semibold'
-                : 'bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white'
+                ? 'bg-indigo-600 text-white border-indigo-500'
+                : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70'
             }`}
           >
-            <span>UNREAD ({unreadCount})</span>
+            <span>Unread ({unreadCount})</span>
             {unreadCount > 0 && (
               <span className="w-2 h-2 rounded-full bg-amber-400" />
             )}
@@ -140,45 +110,47 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
           <button
             type="button"
             onClick={() => setFilter('READ')}
-            className={`px-3 py-1.5 rounded transition cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
               filter === 'READ'
-                ? 'bg-white text-black font-semibold'
-                : 'bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white'
+                ? 'bg-indigo-600 text-white border-indigo-500'
+                : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70'
             }`}
           >
-            READ ({readCount})
+            Read ({readCount})
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span
-            className={`px-2.5 py-1 rounded text-[11px] border ${
-              unreadCount > 0
-                ? 'bg-amber-950/60 border-amber-800/80 text-amber-300'
-                : 'bg-neutral-900 border-neutral-800 text-neutral-400'
-            }`}
-          >
-            {unreadCount} Unread Inquiry{unreadCount === 1 ? '' : 's'}
-          </span>
-        </div>
+        <span
+          className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border self-start sm:self-auto ${
+            unreadCount > 0
+              ? 'bg-amber-500/10 border-amber-500/20 text-amber-300'
+              : 'bg-zinc-900 border-zinc-800 text-zinc-400'
+          }`}
+        >
+          {unreadCount} Unread Inquiry{unreadCount === 1 ? '' : 's'}
+        </span>
       </div>
 
       {/* Split-Pane Inbox */}
       {messages.length === 0 ? (
-        <div className="p-12 text-center border border-neutral-800/80 bg-neutral-900/30 rounded-lg space-y-2">
-          <Inbox className="w-7 h-7 text-neutral-600 mx-auto" />
-          <p className="text-neutral-300 font-semibold">Inbox Empty</p>
-          <p className="text-neutral-500">
-            No contact inquiries have been received yet.
+        <div className={`${ui.card} p-14 text-center space-y-2.5`}>
+          <div className="w-11 h-11 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-500 mx-auto">
+            <Inbox className="w-5 h-5" />
+          </div>
+          <p className="text-sm font-medium text-zinc-200">Your inbox is empty</p>
+          <p className="text-xs text-zinc-500">
+            Contact inquiries submitted from your public portfolio will appear here.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left Pane: Message List */}
-          <div className="lg:col-span-5 rounded-lg border border-neutral-800/80 bg-neutral-900/40 overflow-hidden divide-y divide-neutral-800/60 max-h-[640px] overflow-y-auto">
+          <div
+            className={`${ui.card} lg:col-span-5 overflow-hidden divide-y divide-zinc-800/60 max-h-[640px] overflow-y-auto`}
+          >
             {filteredMessages.length === 0 ? (
-              <div className="p-8 text-center text-neutral-500">
-                No messages in this filter.
+              <div className="p-8 text-center text-sm text-zinc-500">
+                No messages match this filter.
               </div>
             ) : (
               filteredMessages.map((msg) => {
@@ -188,10 +160,10 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
                     key={msg.id}
                     type="button"
                     onClick={() => setSelectedId(msg.id)}
-                    className={`w-full text-left p-4 transition-colors cursor-pointer block ${
+                    className={`w-full text-left p-4 transition-colors cursor-pointer block border-l-2 ${
                       isSelected
-                        ? 'bg-neutral-800/80 border-l-2 border-l-white'
-                        : 'hover:bg-neutral-900/70'
+                        ? 'bg-indigo-500/10 border-l-indigo-500'
+                        : 'border-l-transparent hover:bg-zinc-900/70'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
@@ -202,31 +174,31 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
                             title="Unread"
                           />
                         ) : (
-                          <MailOpen className="w-3.5 h-3.5 text-neutral-600 shrink-0" />
+                          <MailOpen className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                         )}
                         <span
-                          className={`truncate ${
+                          className={`text-sm truncate ${
                             !msg.isRead
-                              ? 'text-white font-bold'
-                              : 'text-neutral-300 font-medium'
+                              ? 'text-zinc-100 font-semibold'
+                              : 'text-zinc-300 font-medium'
                           }`}
                         >
                           {msg.fullName}
                         </span>
                       </div>
-                      <span className="text-[10px] text-neutral-500 shrink-0">
+                      <span className="text-[11px] text-zinc-500 shrink-0">
                         {new Date(msg.createdAt).toLocaleDateString()}
                       </span>
                     </div>
 
                     <p
-                      className={`truncate text-[11px] ${
-                        !msg.isRead ? 'text-neutral-200 font-semibold' : 'text-neutral-400'
+                      className={`truncate text-xs ${
+                        !msg.isRead ? 'text-zinc-200 font-medium' : 'text-zinc-400'
                       }`}
                     >
                       {msg.subject}
                     </p>
-                    <p className="truncate text-[11px] text-neutral-500 font-sans mt-1">
+                    <p className="truncate text-xs text-zinc-500 mt-1">
                       {msg.content}
                     </p>
                   </button>
@@ -236,55 +208,58 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
           </div>
 
           {/* Right Pane: Message Reader */}
-          <div className="lg:col-span-7 rounded-lg border border-neutral-800/80 bg-neutral-900/50 p-6 min-h-[380px] flex flex-col justify-between">
+          <div
+            className={`${ui.card} lg:col-span-7 p-6 min-h-[400px] flex flex-col justify-between`}
+          >
             {!selectedMessage ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-neutral-600 py-16">
-                <Mail className="w-7 h-7 mb-2" />
-                <p>Select a message to inspect full telemetry</p>
+              <div className="flex-1 flex flex-col items-center justify-center text-zinc-500 py-16 gap-2">
+                <Mail className="w-6 h-6" />
+                <p className="text-sm">Select a message to read its contents</p>
               </div>
             ) : (
               <div className="space-y-6">
-                {/* Message Header */}
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-neutral-800 pb-4">
-                  <div className="space-y-1.5 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-zinc-800/80 pb-5">
+                  <div className="space-y-2 min-w-0">
+                    <div className="flex items-center gap-2.5 flex-wrap">
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] border font-semibold ${
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
                           selectedMessage.isRead
-                            ? 'bg-neutral-800 border-neutral-700 text-neutral-400'
-                            : 'bg-amber-950/70 border-amber-800 text-amber-300'
+                            ? 'bg-zinc-900 border-zinc-800 text-zinc-400'
+                            : 'bg-amber-500/10 border-amber-500/20 text-amber-300'
                         }`}
                       >
-                        {selectedMessage.isRead ? 'READ' : 'UNREAD'}
+                        {selectedMessage.isRead ? 'Read' : 'Unread'}
                       </span>
-                      <span className="text-[11px] text-neutral-500 flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
+                      <span className="text-xs text-zinc-500 inline-flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5" />
                         {new Date(selectedMessage.createdAt).toLocaleString()}
                       </span>
                     </div>
 
-                    <h2 className="text-base font-bold text-white break-words">
+                    <h2 className="text-lg font-semibold text-zinc-100 break-words">
                       {selectedMessage.subject}
                     </h2>
 
-                    <div className="text-[11px] text-neutral-400">
-                      From:{' '}
-                      <span className="text-neutral-200 font-semibold">
+                    <div className="text-xs text-zinc-400">
+                      From{' '}
+                      <span className="text-zinc-200 font-medium">
                         {selectedMessage.fullName}
                       </span>{' '}
-                      &lt;
-                      <a
-                        href={`mailto:${selectedMessage.email}`}
-                        className="text-neutral-300 underline hover:text-white"
-                      >
-                        {selectedMessage.email}
-                      </a>
-                      &gt;
+                      <span className="font-mono text-zinc-500">
+                        &lt;
+                        <a
+                          href={`mailto:${selectedMessage.email}`}
+                          className="text-indigo-400 hover:text-indigo-300 hover:underline"
+                        >
+                          {selectedMessage.email}
+                        </a>
+                        &gt;
+                      </span>
                     </div>
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <form action={toggleAction}>
                       <input type="hidden" name="id" value={selectedMessage.id} />
                       <input
@@ -295,7 +270,7 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
                       <button
                         type="submit"
                         disabled={isTogglePending}
-                        className="px-3 py-1.5 rounded border border-neutral-700 bg-neutral-950 text-neutral-200 hover:bg-neutral-800 transition flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                        className={ui.secondaryBtn}
                       >
                         {isTogglePending ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -305,9 +280,7 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
                           <MailOpen className="w-3.5 h-3.5" />
                         )}
                         <span>
-                          {selectedMessage.isRead
-                            ? 'Mark Unread'
-                            : 'Mark Read'}
+                          {selectedMessage.isRead ? 'Mark Unread' : 'Mark Read'}
                         </span>
                       </button>
                     </form>
@@ -316,7 +289,7 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
                       href={`mailto:${selectedMessage.email}?subject=${encodeURIComponent(
                         `Re: ${selectedMessage.subject}`
                       )}`}
-                      className="px-3 py-1.5 rounded bg-white text-black font-semibold hover:bg-neutral-200 transition flex items-center gap-1.5"
+                      className={ui.primaryBtn}
                     >
                       <Reply className="w-3.5 h-3.5" />
                       <span>Reply</span>
@@ -327,7 +300,7 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
                       <button
                         type="submit"
                         disabled={isDeletePending}
-                        className="p-2 rounded border border-neutral-800 bg-neutral-950 text-neutral-400 hover:text-red-400 hover:border-red-900/60 transition disabled:opacity-50 cursor-pointer"
+                        className={ui.dangerIconBtn}
                         title="Delete Message"
                         onClick={(e) => {
                           if (
@@ -339,14 +312,13 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
                           }
                         }}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </form>
                   </div>
                 </div>
 
-                {/* Message Body */}
-                <div className="p-5 rounded bg-neutral-950/70 border border-neutral-800/80 font-sans text-sm text-neutral-200 leading-relaxed whitespace-pre-wrap break-words min-h-[200px]">
+                <div className="p-5 rounded-xl bg-zinc-900/60 border border-zinc-800/80 text-sm text-zinc-200 leading-relaxed whitespace-pre-wrap break-words min-h-[220px]">
                   {selectedMessage.content}
                 </div>
               </div>
