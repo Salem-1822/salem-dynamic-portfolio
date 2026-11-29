@@ -1,6 +1,10 @@
+'use client'
+
+import type { ReactNode, RefObject } from 'react'
 import type { Profile } from '@prisma/client'
 import { ArrowDownRight, Download, ExternalLink, Mail, MapPin } from 'lucide-react'
 import { GitHubIcon, LinkedInIcon } from './SocialIcons'
+import PortraitCutout from './PortraitCutout'
 
 interface HeroSectionProps {
   profile: Profile | null
@@ -8,9 +12,16 @@ interface HeroSectionProps {
     fileName: string
     fileUrl: string
   } | null
+  heroAnchorRef?: RefObject<HTMLDivElement | null>
+  desktopPortrait?: ReactNode
 }
 
-export default function HeroSection({ profile, activeCv }: HeroSectionProps) {
+export default function HeroSection({
+  profile,
+  activeCv,
+  heroAnchorRef,
+  desktopPortrait,
+}: HeroSectionProps) {
   const fullName = profile?.fullName || 'Salem Zaafrou'
   const headline =
     profile?.headline || 'Full-Stack Web Developer & Cybersecurity Enthusiast'
@@ -23,50 +34,52 @@ export default function HeroSection({ profile, activeCv }: HeroSectionProps) {
   return (
     <section
       id="about"
-      className="relative scroll-mt-20 border-b border-white/10 overflow-hidden bg-black"
+      className="relative z-20 scroll-mt-20 border-b border-slate-200/80 bg-[#FAFAFA]"
     >
-      {/* Subtle monochrome dot-matrix grid */}
+      {/* Clipped background canvas (kept separate so the 3D portrait can glide cleanly below Hero) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff18_1px,transparent_1px)] [background-size:24px_24px] opacity-60"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-black/30 to-black"
-      />
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px] opacity-45" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_75%_15%,rgba(37,99,235,0.09),rgba(99,102,241,0.05),transparent_70%)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#FAFAFA]/90" />
+      </div>
 
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
-        <div className="flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-12">
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-20">
+        <div className="flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-10 lg:gap-12">
           <div className="max-w-2xl space-y-6">
             {/* Location & Availability Pill */}
-            <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full border border-white/15 bg-zinc-950/90 text-xs font-mono text-zinc-300">
-              <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-              <span>Available for Full-Stack & Security Roles</span>
-              <span className="text-zinc-600">|</span>
-              <span className="inline-flex items-center gap-1 text-zinc-400">
-                <MapPin className="w-3 h-3" />
+            <div className="inline-flex flex-wrap items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-blue-200 bg-blue-50/90 shadow-xs text-xs font-mono text-blue-700 backdrop-blur-sm">
+              <span className="w-2 h-2 rounded-full bg-blue-600 ring-4 ring-blue-200/80 animate-pulse" />
+              <span className="font-medium">
+                Available for Full-Stack &amp; Security Roles
+              </span>
+              <span className="text-blue-300">|</span>
+              <span className="inline-flex items-center gap-1 text-blue-600">
+                <MapPin className="w-3 h-3 text-blue-600" />
                 {location}
               </span>
             </div>
 
             {/* Name & Headline */}
             <div className="space-y-3">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900">
                 {fullName}
               </h1>
-              <p className="text-lg sm:text-xl text-zinc-300 font-medium leading-snug">
+              <p className="text-lg sm:text-xl text-slate-700 font-medium leading-snug">
                 {headline}
               </p>
             </div>
 
             {/* Bio */}
-            <p className="text-base text-zinc-400 leading-relaxed">{bio}</p>
+            <p className="text-base text-slate-600 leading-relaxed">{bio}</p>
 
             {/* Primary CTAs */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <a
                 href="#projects"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white text-black text-sm font-semibold hover:bg-zinc-200 transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 shadow-sm hover:shadow-md transition-all"
               >
                 <span>View Projects</span>
                 <ArrowDownRight className="w-4 h-4" />
@@ -77,9 +90,9 @@ export default function HeroSection({ profile, activeCv }: HeroSectionProps) {
                   <a
                     href="/api/cv/download"
                     download={activeCv.fileName}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-white/25 bg-black text-white text-sm font-medium hover:border-white hover:bg-white/5 transition-colors"
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-slate-200 bg-white text-slate-800 text-sm font-medium hover:border-slate-300 hover:bg-slate-50 shadow-xs transition-all"
                   >
-                    <Download className="w-4 h-4" />
+                    <Download className="w-4 h-4 text-slate-600" />
                     <span>Download CV</span>
                   </a>
 
@@ -88,7 +101,7 @@ export default function HeroSection({ profile, activeCv }: HeroSectionProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     title={`Open ${activeCv.fileName} in new tab`}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-lg border border-white/10 text-zinc-400 text-xs font-mono hover:text-white hover:border-white/30 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-lg border border-slate-200/80 bg-white/75 text-slate-600 text-xs font-mono hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50/50 transition-all"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>Preview PDF</span>
@@ -98,13 +111,13 @@ export default function HeroSection({ profile, activeCv }: HeroSectionProps) {
             </div>
 
             {/* Social / Contact Links */}
-            <div className="flex flex-wrap items-center gap-5 pt-4 border-t border-white/10 text-xs font-mono text-zinc-400">
+            <div className="flex flex-wrap items-center gap-5 pt-4 border-t border-slate-200/80 text-xs font-mono text-slate-600">
               {profile?.githubUrl && (
                 <a
                   href={profile.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 hover:text-white transition-colors"
+                  className="inline-flex items-center gap-2 hover:text-blue-600 transition-colors"
                 >
                   <GitHubIcon className="w-4 h-4" />
                   <span>GitHub</span>
@@ -116,7 +129,7 @@ export default function HeroSection({ profile, activeCv }: HeroSectionProps) {
                   href={profile.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 hover:text-white transition-colors"
+                  className="inline-flex items-center gap-2 hover:text-blue-600 transition-colors"
                 >
                   <LinkedInIcon className="w-4 h-4" />
                   <span>LinkedIn</span>
@@ -125,7 +138,7 @@ export default function HeroSection({ profile, activeCv }: HeroSectionProps) {
 
               <a
                 href={`mailto:${email}`}
-                className="inline-flex items-center gap-2 hover:text-white transition-colors"
+                className="inline-flex items-center gap-2 hover:text-blue-600 transition-colors"
               >
                 <Mail className="w-4 h-4" />
                 <span>{email}</span>
@@ -133,19 +146,24 @@ export default function HeroSection({ profile, activeCv }: HeroSectionProps) {
             </div>
           </div>
 
-          {/* Monochrome Framed Avatar */}
-          {profile?.avatarUrl && (
-            <div className="shrink-0 self-start lg:self-center">
-              <div className="relative w-36 h-36 sm:w-48 sm:h-48 lg:w-64 lg:h-64 rounded-2xl border border-white/15 bg-zinc-950 p-1.5 shadow-2xl">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={profile.avatarUrl}
-                  alt={fullName}
-                  className="w-full h-full object-cover rounded-xl grayscale hover:grayscale-0 transition-all duration-500"
-                />
-              </div>
-            </div>
-          )}
+          {/* Mobile/Tablet Lifelike 3D Cutout Portrait (< lg) */}
+          <div className="lg:hidden shrink-0 self-center">
+            <PortraitCutout
+              alt={fullName}
+              fallbackSrc={profile?.avatarUrl}
+              maxTilt={8}
+              showBadge
+              className="w-[260px] h-[320px] sm:w-[300px] sm:h-[370px]"
+            />
+          </div>
+
+          {/* Desktop 3D Scroll-Stage Portrait Origin Anchor (lg+) */}
+          <div
+            ref={heroAnchorRef}
+            className="hidden lg:flex relative z-30 shrink-0 w-[350px] h-[430px] items-center justify-center"
+          >
+            {desktopPortrait}
+          </div>
         </div>
       </div>
     </section>
