@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { getCurrentAdmin } from '@/lib/auth'
 import { logAdminAction } from '@/lib/audit'
+import { getReadableErrorMessage } from '@/lib/errors'
 import { SkillCategory } from '@prisma/client'
 
 const SkillSchema = z.object({
@@ -13,15 +14,21 @@ const SkillSchema = z.object({
   category: z.nativeEnum(SkillCategory, {
     message: 'Invalid category',
   }),
-  level: z.coerce.number().min(1).max(100).optional().nullable(),
+  level: z.coerce.number().finite().int().min(1).max(100).optional().nullable(),
   icon: z.string().trim().optional().nullable(),
-  displayOrder: z.coerce.number().default(0),
+  displayOrder: z.coerce.number().finite().int().default(0),
 })
 
 export type SkillActionResult = {
   success: boolean
   message?: string
   error?: string
+  timestamp?: number
+}
+
+function parseOptionalNumber(entry: FormDataEntryValue | null): number | null {
+  if (typeof entry !== 'string' || entry.trim() === '') return null
+  return Number(entry)
 }
 
 export async function createSkillAction(
@@ -30,15 +37,21 @@ export async function createSkillAction(
 ): Promise<SkillActionResult> {
   const admin = await getCurrentAdmin()
   if (!admin) {
-    return { success: false, error: 'Unauthorized: Session invalid or expired.' }
+    return {
+      success: false,
+      error: 'Unauthorized: Session invalid or expired.',
+      timestamp: Date.now(),
+    }
   }
 
+  const rawOrder = formData.get('displayOrder')
   const rawInput = {
     name: formData.get('name'),
     category: formData.get('category'),
-    level: formData.get('level') || null,
+    level: parseOptionalNumber(formData.get('level')),
     icon: formData.get('icon') || null,
-    displayOrder: formData.get('displayOrder') || 0,
+    displayOrder:
+      typeof rawOrder === 'string' && rawOrder.trim() !== '' ? rawOrder : 0,
   }
 
   const parsed = SkillSchema.safeParse(rawInput)
@@ -46,6 +59,7 @@ export async function createSkillAction(
     return {
       success: false,
       error: parsed.error.issues[0]?.message || 'Validation error',
+      timestamp: Date.now(),
     }
   }
 
@@ -54,8 +68,8 @@ export async function createSkillAction(
       data: {
         name: parsed.data.name,
         category: parsed.data.category,
-        level: parsed.data.level,
-        icon: parsed.data.icon,
+        level: parsed.data.level ?? null,
+        icon: parsed.data.icon || null,
         displayOrder: parsed.data.displayOrder,
       },
     })
@@ -71,9 +85,18 @@ export async function createSkillAction(
     revalidatePath('/admin')
     revalidatePath('/')
 
-    return { success: true, message: `Skill "${skill.name}" created successfully.` }
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Database error occurred.' }
+    return {
+      success: true,
+      message: `Skill "${skill.name}" created successfully.`,
+      timestamp: Date.now(),
+    }
+  } catch (err: unknown) {
+    console.error('[SKILL_CREATE_ERROR]', err)
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to create skill.'),
+      timestamp: Date.now(),
+    }
   }
 }
 
@@ -83,16 +106,22 @@ export async function updateSkillAction(
 ): Promise<SkillActionResult> {
   const admin = await getCurrentAdmin()
   if (!admin) {
-    return { success: false, error: 'Unauthorized: Session invalid or expired.' }
+    return {
+      success: false,
+      error: 'Unauthorized: Session invalid or expired.',
+      timestamp: Date.now(),
+    }
   }
 
+  const rawOrder = formData.get('displayOrder')
   const rawInput = {
     id: formData.get('id'),
     name: formData.get('name'),
     category: formData.get('category'),
-    level: formData.get('level') || null,
+    level: parseOptionalNumber(formData.get('level')),
     icon: formData.get('icon') || null,
-    displayOrder: formData.get('displayOrder') || 0,
+    displayOrder:
+      typeof rawOrder === 'string' && rawOrder.trim() !== '' ? rawOrder : 0,
   }
 
   const parsed = SkillSchema.safeParse(rawInput)
@@ -102,6 +131,7 @@ export async function updateSkillAction(
       error: !parsed.success
         ? parsed.error.issues[0]?.message
         : 'Missing skill ID',
+      timestamp: Date.now(),
     }
   }
 
@@ -111,8 +141,8 @@ export async function updateSkillAction(
       data: {
         name: parsed.data.name,
         category: parsed.data.category,
-        level: parsed.data.level,
-        icon: parsed.data.icon,
+        level: parsed.data.level ?? null,
+        icon: parsed.data.icon || null,
         displayOrder: parsed.data.displayOrder,
       },
     })
@@ -128,9 +158,18 @@ export async function updateSkillAction(
     revalidatePath('/admin')
     revalidatePath('/')
 
-    return { success: true, message: `Skill "${skill.name}" updated successfully.` }
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Database error occurred.' }
+    return {
+      success: true,
+      message: `Skill "${skill.name}" updated successfully.`,
+      timestamp: Date.now(),
+    }
+  } catch (err: unknown) {
+    console.error('[SKILL_UPDATE_ERROR]', err)
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to update skill.'),
+      timestamp: Date.now(),
+    }
   }
 }
 
@@ -140,12 +179,16 @@ export async function deleteSkillAction(
 ): Promise<SkillActionResult> {
   const admin = await getCurrentAdmin()
   if (!admin) {
-    return { success: false, error: 'Unauthorized: Session invalid or expired.' }
+    return {
+      success: false,
+      error: 'Unauthorized: Session invalid or expired.',
+      timestamp: Date.now(),
+    }
   }
 
   const id = formData.get('id')?.toString()
   if (!id) {
-    return { success: false, error: 'Missing skill ID' }
+    return { success: false, error: 'Missing skill ID', timestamp: Date.now() }
   }
 
   try {
@@ -164,8 +207,17 @@ export async function deleteSkillAction(
     revalidatePath('/admin')
     revalidatePath('/')
 
-    return { success: true, message: `Skill "${skill.name}" deleted successfully.` }
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Database error occurred.' }
+    return {
+      success: true,
+      message: `Skill "${skill.name}" deleted successfully.`,
+      timestamp: Date.now(),
+    }
+  } catch (err: unknown) {
+    console.error('[SKILL_DELETE_ERROR]', err)
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to delete skill.'),
+      timestamp: Date.now(),
+    }
   }
 }

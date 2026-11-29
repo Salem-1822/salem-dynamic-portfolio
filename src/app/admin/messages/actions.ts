@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { getCurrentAdmin } from '@/lib/auth'
 import { logAdminAction } from '@/lib/audit'
+import { getReadableErrorMessage } from '@/lib/errors'
 
 const ToggleReadSchema = z.object({
   id: z.string().trim().min(1, 'Missing message ID.'),
@@ -91,9 +92,12 @@ export async function toggleMessageReadAction(
       timestamp: Date.now(),
     }
   } catch (err: unknown) {
-    const message =
-      err instanceof Error ? err.message : 'Failed to update message status.'
-    return { success: false, error: message, timestamp: Date.now() }
+    console.error('[MESSAGE_TOGGLE_ERROR]', err)
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to update message status.'),
+      timestamp: Date.now(),
+    }
   }
 }
 
@@ -145,8 +149,11 @@ export async function deleteMessageAction(
       timestamp: Date.now(),
     }
   } catch (err: unknown) {
-    const message =
-      err instanceof Error ? err.message : 'Failed to delete message.'
-    return { success: false, error: message, timestamp: Date.now() }
+    console.error('[MESSAGE_DELETE_ERROR]', err)
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to delete message.'),
+      timestamp: Date.now(),
+    }
   }
 }

@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { getCurrentAdmin } from '@/lib/auth'
 import { logAdminAction } from '@/lib/audit'
+import { getReadableErrorMessage } from '@/lib/errors'
 
 const ExperienceSchema = z.object({
   id: z.string().optional(),
@@ -15,13 +16,26 @@ const ExperienceSchema = z.object({
   startDate: z.string().min(1, 'Start date is required'),
   endDate: z.string().optional(),
   isCurrent: z.boolean().default(false),
-  displayOrder: z.coerce.number().default(0),
+  displayOrder: z.coerce.number().finite().int().default(0),
 })
 
 export type ExperienceActionResult = {
   success: boolean
   message?: string
   error?: string
+  timestamp?: number
+}
+
+async function filterValidSkillIds(rawSkillIds: FormDataEntryValue[]): Promise<string[]> {
+  const uniqueIds = Array.from(
+    new Set(rawSkillIds.map((id) => id.toString().trim()).filter(Boolean))
+  )
+  if (uniqueIds.length === 0) return []
+  const found = await prisma.skill.findMany({
+    where: { id: { in: uniqueIds } },
+    select: { id: true },
+  })
+  return found.map((s) => s.id)
 }
 
 export async function createExperienceAction(
@@ -30,10 +44,16 @@ export async function createExperienceAction(
 ): Promise<ExperienceActionResult> {
   const admin = await getCurrentAdmin()
   if (!admin) {
-    return { success: false, error: 'Unauthorized: Session invalid or expired.' }
+    return {
+      success: false,
+      error: 'Unauthorized: Session invalid or expired.',
+      timestamp: Date.now(),
+    }
   }
 
-  const isCurrent = formData.get('isCurrent') === 'true' || formData.get('isCurrent') === 'on'
+  const isCurrent =
+    formData.get('isCurrent') === 'true' || formData.get('isCurrent') === 'on'
+  const rawOrder = formData.get('displayOrder')
   const rawInput = {
     company: formData.get('company'),
     position: formData.get('position'),
@@ -42,7 +62,8 @@ export async function createExperienceAction(
     startDate: formData.get('startDate'),
     endDate: isCurrent ? undefined : formData.get('endDate') || undefined,
     isCurrent,
-    displayOrder: formData.get('displayOrder') || 0,
+    displayOrder:
+      typeof rawOrder === 'string' && rawOrder.trim() !== '' ? rawOrder : 0,
   }
 
   const parsed = ExperienceSchema.safeParse(rawInput)
@@ -50,12 +71,13 @@ export async function createExperienceAction(
     return {
       success: false,
       error: parsed.error.issues[0]?.message || 'Validation error',
+      timestamp: Date.now(),
     }
   }
 
-  const skillIds = formData.getAll('skillIds').map((id) => id.toString())
-
   try {
+    const skillIds = await filterValidSkillIds(formData.getAll('skillIds'))
+
     const experience = await prisma.$transaction(async (tx) => {
       const exp = await tx.experience.create({
         data: {
@@ -93,9 +115,18 @@ export async function createExperienceAction(
     revalidatePath('/admin')
     revalidatePath('/')
 
-    return { success: true, message: 'Experience record created successfully.' }
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Database error occurred.' }
+    return {
+      success: true,
+      message: 'Experience record created successfully.',
+      timestamp: Date.now(),
+    }
+  } catch (err: unknown) {
+    console.error('[EXPERIENCE_CREATE_ERROR]', err)
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to create experience record.'),
+      timestamp: Date.now(),
+    }
   }
 }
 
@@ -105,10 +136,16 @@ export async function updateExperienceAction(
 ): Promise<ExperienceActionResult> {
   const admin = await getCurrentAdmin()
   if (!admin) {
-    return { success: false, error: 'Unauthorized: Session invalid or expired.' }
+    return {
+      success: false,
+      error: 'Unauthorized: Session invalid or expired.',
+      timestamp: Date.now(),
+    }
   }
 
-  const isCurrent = formData.get('isCurrent') === 'true' || formData.get('isCurrent') === 'on'
+  const isCurrent =
+    formData.get('isCurrent') === 'true' || formData.get('isCurrent') === 'on'
+  const rawOrder = formData.get('displayOrder')
   const rawInput = {
     id: formData.get('id'),
     company: formData.get('company'),
@@ -118,7 +155,8 @@ export async function updateExperienceAction(
     startDate: formData.get('startDate'),
     endDate: isCurrent ? undefined : formData.get('endDate') || undefined,
     isCurrent,
-    displayOrder: formData.get('displayOrder') || 0,
+    displayOrder:
+      typeof rawOrder === 'string' && rawOrder.trim() !== '' ? rawOrder : 0,
   }
 
   const parsed = ExperienceSchema.safeParse(rawInput)
@@ -126,13 +164,14 @@ export async function updateExperienceAction(
     return {
       success: false,
       error: !parsed.success ? parsed.error.issues[0]?.message : 'Missing ID',
+      timestamp: Date.now(),
     }
   }
 
-  const skillIds = formData.getAll('skillIds').map((id) => id.toString())
-
   try {
     const experienceId = parsed.data.id
+    const skillIds = await filterValidSkillIds(formData.getAll('skillIds'))
+
     await prisma.$transaction(async (tx) => {
       await tx.experience.update({
         where: { id: experienceId },
@@ -148,7 +187,6 @@ export async function updateExperienceAction(
         },
       })
 
-      // Sync skills
       await tx.experienceSkill.deleteMany({
         where: { experienceId },
       })
@@ -174,9 +212,18 @@ export async function updateExperienceAction(
     revalidatePath('/admin')
     revalidatePath('/')
 
-    return { success: true, message: 'Experience record updated successfully.' }
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Database error occurred.' }
+    return {
+      success: true,
+      message: 'Experience record updated successfully.',
+      timestamp: Date.now(),
+    }
+  } catch (err: unknown) {
+    console.error('[EXPERIENCE_UPDATE_ERROR]', err)
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to update experience record.'),
+      timestamp: Date.now(),
+    }
   }
 }
 
@@ -186,12 +233,20 @@ export async function deleteExperienceAction(
 ): Promise<ExperienceActionResult> {
   const admin = await getCurrentAdmin()
   if (!admin) {
-    return { success: false, error: 'Unauthorized: Session invalid or expired.' }
+    return {
+      success: false,
+      error: 'Unauthorized: Session invalid or expired.',
+      timestamp: Date.now(),
+    }
   }
 
   const id = formData.get('id')?.toString()
   if (!id) {
-    return { success: false, error: 'Missing experience ID' }
+    return {
+      success: false,
+      error: 'Missing experience ID',
+      timestamp: Date.now(),
+    }
   }
 
   try {
@@ -210,8 +265,17 @@ export async function deleteExperienceAction(
     revalidatePath('/admin')
     revalidatePath('/')
 
-    return { success: true, message: 'Experience record removed.' }
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Database error occurred.' }
+    return {
+      success: true,
+      message: 'Experience record removed.',
+      timestamp: Date.now(),
+    }
+  } catch (err: unknown) {
+    console.error('[EXPERIENCE_DELETE_ERROR]', err)
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to delete experience record.'),
+      timestamp: Date.now(),
+    }
   }
 }

@@ -7,6 +7,7 @@ import { prisma } from '@/lib/prisma'
 import { getCurrentAdmin } from '@/lib/auth'
 import { logAdminAction } from '@/lib/audit'
 import { uploadToCloudinary } from '@/lib/cloudinary'
+import { getReadableErrorMessage } from '@/lib/errors'
 
 const ALLOWED_IMAGE_TYPES = new Set([
   'image/jpeg',
@@ -15,6 +16,7 @@ const ALLOWED_IMAGE_TYPES = new Set([
   'image/gif',
   'image/avif',
 ])
+const ALLOWED_IMAGE_EXTENSIONS = /\.(jpe?g|png|webp|gif|avif)$/i
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024 // 5 MB
 
 function slugify(value: string): string {
@@ -26,34 +28,48 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
+function normalizeOptionalUrl(entry: FormDataEntryValue | null): string | undefined {
+  if (typeof entry !== 'string') return undefined
+  const trimmed = entry.trim()
+  if (!trimmed) return undefined
+  if (trimmed.startsWith('/')) return trimmed
+  if (!/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(trimmed) && trimmed.includes('.')) {
+    return `https://${trimmed}`
+  }
+  return trimmed
+}
+
+const optionalUrlSchema = z
+  .string()
+  .trim()
+  .refine(
+    (val) => {
+      if (!val) return true
+      if (val.startsWith('/')) return true
+      try {
+        const u = new URL(val)
+        return u.protocol === 'http:' || u.protocol === 'https:'
+      } catch {
+        return false
+      }
+    },
+    { message: 'Please provide a valid http(s) URL.' }
+  )
+  .optional()
+
 const ProjectSchema = z.object({
   id: z.string().optional(),
   title: z.string().trim().min(1, 'Project title is required'),
   slug: z.string().trim().optional(),
   description: z.string().trim().min(1, 'Project description is required'),
-  imageUrl: z
-    .string()
-    .trim()
-    .url('Invalid cover image URL')
-    .optional()
-    .or(z.literal('')),
-  githubUrl: z
-    .string()
-    .trim()
-    .url('Invalid GitHub URL')
-    .optional()
-    .or(z.literal('')),
-  liveUrl: z
-    .string()
-    .trim()
-    .url('Invalid Live URL')
-    .optional()
-    .or(z.literal('')),
+  imageUrl: optionalUrlSchema,
+  githubUrl: optionalUrlSchema,
+  liveUrl: optionalUrlSchema,
   featured: z.boolean().default(false),
   status: z.nativeEnum(ProjectStatus, {
     message: 'Invalid project status',
   }),
-  displayOrder: z.coerce.number().int().default(0),
+  displayOrder: z.coerce.number().finite().int().default(0),
 })
 
 export type ProjectActionResult = {
@@ -63,6 +79,12 @@ export type ProjectActionResult = {
   timestamp?: number
 }
 
+function isAllowedImageFile(file: File): boolean {
+  const mime = (file.type || '').toLowerCase()
+  if (ALLOWED_IMAGE_TYPES.has(mime)) return true
+  return mime === '' && ALLOWED_IMAGE_EXTENSIONS.test(file.name)
+}
+
 async function resolveCoverImage(
   formData: FormData,
   fallbackUrl: string | undefined
@@ -70,7 +92,7 @@ async function resolveCoverImage(
   const fileEntry = formData.get('coverImage')
 
   if (fileEntry instanceof File && fileEntry.size > 0) {
-    if (!ALLOWED_IMAGE_TYPES.has(fileEntry.type)) {
+    if (!isAllowedImageFile(fileEntry)) {
       return {
         url: null,
         error: 'Unsupported image format. Allowed types: JPEG, PNG, WebP, GIF, AVIF.',
@@ -97,6 +119,19 @@ async function resolveCoverImage(
   return { url: fallbackUrl || null }
 }
 
+async function filterValidSkillIds(rawSkillIds: FormDataEntryValue[]): Promise<string[]> {
+  const uniqueIds = Array.from(
+    new Set(rawSkillIds.map((id) => id.toString().trim()).filter(Boolean))
+  )
+  if (uniqueIds.length === 0) return []
+
+  const existingSkills = await prisma.skill.findMany({
+    where: { id: { in: uniqueIds } },
+    select: { id: true },
+  })
+  return existingSkills.map((s) => s.id)
+}
+
 export async function createProjectAction(
   _prevState: ProjectActionResult | null,
   formData: FormData
@@ -113,16 +148,20 @@ export async function createProjectAction(
   const featured =
     formData.get('featured') === 'true' || formData.get('featured') === 'on'
 
+  const rawDisplayOrder = formData.get('displayOrder')
   const rawInput = {
     title: formData.get('title'),
     slug: formData.get('slug') || undefined,
     description: formData.get('description'),
-    imageUrl: formData.get('imageUrl') || undefined,
-    githubUrl: formData.get('githubUrl') || undefined,
-    liveUrl: formData.get('liveUrl') || undefined,
+    imageUrl: normalizeOptionalUrl(formData.get('imageUrl')),
+    githubUrl: normalizeOptionalUrl(formData.get('githubUrl')),
+    liveUrl: normalizeOptionalUrl(formData.get('liveUrl')),
     featured,
     status: formData.get('status') || ProjectStatus.COMPLETED,
-    displayOrder: formData.get('displayOrder') || 0,
+    displayOrder:
+      typeof rawDisplayOrder === 'string' && rawDisplayOrder.trim() !== ''
+        ? rawDisplayOrder
+        : 0,
   }
 
   const parsed = ProjectSchema.safeParse(rawInput)
@@ -142,15 +181,6 @@ export async function createProjectAction(
       timestamp: Date.now(),
     }
   }
-
-  const skillIds = Array.from(
-    new Set(
-      formData
-        .getAll('skillIds')
-        .map((id) => id.toString().trim())
-        .filter(Boolean)
-    )
-  )
 
   try {
     const existingSlug = await prisma.project.findUnique({
@@ -175,6 +205,8 @@ export async function createProjectAction(
       }
     }
 
+    const skillIds = await filterValidSkillIds(formData.getAll('skillIds'))
+
     const project = await prisma.$transaction(async (tx) => {
       const created = await tx.project.create({
         data: {
@@ -184,9 +216,9 @@ export async function createProjectAction(
           imageUrl: coverResult.url,
           githubUrl: parsed.data.githubUrl || null,
           liveUrl: parsed.data.liveUrl || null,
-          featured: parsed.data.featured,
+          featured: Boolean(parsed.data.featured),
           status: parsed.data.status,
-          displayOrder: parsed.data.displayOrder,
+          displayOrder: Number(parsed.data.displayOrder) || 0,
         },
       })
 
@@ -219,8 +251,12 @@ export async function createProjectAction(
       timestamp: Date.now(),
     }
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Database or upload error occurred.'
-    return { success: false, error: message, timestamp: Date.now() }
+    console.error('[PROJECT_CREATE_ACTION_ERROR]', err)
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to create project.'),
+      timestamp: Date.now(),
+    }
   }
 }
 
@@ -240,17 +276,21 @@ export async function updateProjectAction(
   const featured =
     formData.get('featured') === 'true' || formData.get('featured') === 'on'
 
+  const rawDisplayOrder = formData.get('displayOrder')
   const rawInput = {
     id: formData.get('id'),
     title: formData.get('title'),
     slug: formData.get('slug') || undefined,
     description: formData.get('description'),
-    imageUrl: formData.get('imageUrl') || undefined,
-    githubUrl: formData.get('githubUrl') || undefined,
-    liveUrl: formData.get('liveUrl') || undefined,
+    imageUrl: normalizeOptionalUrl(formData.get('imageUrl')),
+    githubUrl: normalizeOptionalUrl(formData.get('githubUrl')),
+    liveUrl: normalizeOptionalUrl(formData.get('liveUrl')),
     featured,
     status: formData.get('status') || ProjectStatus.COMPLETED,
-    displayOrder: formData.get('displayOrder') || 0,
+    displayOrder:
+      typeof rawDisplayOrder === 'string' && rawDisplayOrder.trim() !== ''
+        ? rawDisplayOrder
+        : 0,
   }
 
   const parsed = ProjectSchema.safeParse(rawInput)
@@ -273,15 +313,6 @@ export async function updateProjectAction(
       timestamp: Date.now(),
     }
   }
-
-  const skillIds = Array.from(
-    new Set(
-      formData
-        .getAll('skillIds')
-        .map((id) => id.toString().trim())
-        .filter(Boolean)
-    )
-  )
 
   try {
     const conflictingSlug = await prisma.project.findFirst({
@@ -309,6 +340,8 @@ export async function updateProjectAction(
       }
     }
 
+    const skillIds = await filterValidSkillIds(formData.getAll('skillIds'))
+
     const project = await prisma.$transaction(async (tx) => {
       const updated = await tx.project.update({
         where: { id: projectId },
@@ -319,9 +352,9 @@ export async function updateProjectAction(
           imageUrl: coverResult.url,
           githubUrl: parsed.data.githubUrl || null,
           liveUrl: parsed.data.liveUrl || null,
-          featured: parsed.data.featured,
+          featured: Boolean(parsed.data.featured),
           status: parsed.data.status,
-          displayOrder: parsed.data.displayOrder,
+          displayOrder: Number(parsed.data.displayOrder) || 0,
         },
       })
 
@@ -358,8 +391,12 @@ export async function updateProjectAction(
       timestamp: Date.now(),
     }
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Database or upload error occurred.'
-    return { success: false, error: message, timestamp: Date.now() }
+    console.error('[PROJECT_UPDATE_ACTION_ERROR]', err)
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to update project.'),
+      timestamp: Date.now(),
+    }
   }
 }
 
@@ -403,7 +440,11 @@ export async function deleteProjectAction(
       timestamp: Date.now(),
     }
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Database error occurred.'
-    return { success: false, error: message, timestamp: Date.now() }
+    console.error('[PROJECT_DELETE_ACTION_ERROR]', err)
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to delete project.'),
+      timestamp: Date.now(),
+    }
   }
 }

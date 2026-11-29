@@ -95,7 +95,13 @@ export async function getCurrentAdmin(): Promise<SafeAdmin | null> {
       return null
     }
 
-    const { passwordHash, twoFactorSecret, ...safeAdmin } = session.admin
+    const {
+      passwordHash: _passwordHash,
+      twoFactorSecret: _twoFactorSecret,
+      ...safeAdmin
+    } = session.admin
+    void _passwordHash
+    void _twoFactorSecret
     return safeAdmin
   } catch (error) {
     console.error('[AUTH_LOOKUP_ERROR] Failed to retrieve current admin:', error)

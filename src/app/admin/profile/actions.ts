@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { getCurrentAdmin } from '@/lib/auth'
 import { logAdminAction } from '@/lib/audit'
+import { getReadableErrorMessage } from '@/lib/errors'
 
 const ProfileSchema = z.object({
   fullName: z.string().trim().min(1, 'Full name is required'),
@@ -37,6 +38,7 @@ export type ProfileActionResult = {
   success: boolean
   message?: string
   error?: string
+  timestamp?: number
 }
 
 export async function updateProfileAction(
@@ -45,7 +47,11 @@ export async function updateProfileAction(
 ): Promise<ProfileActionResult> {
   const admin = await getCurrentAdmin()
   if (!admin) {
-    return { success: false, error: 'Unauthorized: Session invalid or expired.' }
+    return {
+      success: false,
+      error: 'Unauthorized: Session invalid or expired.',
+      timestamp: Date.now(),
+    }
   }
 
   const rawInput = {
@@ -65,6 +71,7 @@ export async function updateProfileAction(
     return {
       success: false,
       error: parsed.error.issues[0]?.message || 'Invalid form input.',
+      timestamp: Date.now(),
     }
   }
 
@@ -102,9 +109,17 @@ export async function updateProfileAction(
     revalidatePath('/admin')
     revalidatePath('/')
 
-    return { success: true, message: 'Profile details saved successfully.' }
-  } catch (err: any) {
+    return {
+      success: true,
+      message: 'Profile details saved successfully.',
+      timestamp: Date.now(),
+    }
+  } catch (err: unknown) {
     console.error('[PROFILE_UPDATE_ERROR]', err)
-    return { success: false, error: err?.message || 'Database error occurred.' }
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to update profile.'),
+      timestamp: Date.now(),
+    }
   }
 }

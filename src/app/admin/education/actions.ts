@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { getCurrentAdmin } from '@/lib/auth'
 import { logAdminAction } from '@/lib/audit'
+import { getReadableErrorMessage } from '@/lib/errors'
 
 const EducationSchema = z.object({
   id: z.string().optional(),
@@ -15,13 +16,14 @@ const EducationSchema = z.object({
   startDate: z.string().min(1, 'Start date is required'),
   endDate: z.string().optional(),
   isCurrent: z.boolean().default(false),
-  displayOrder: z.coerce.number().default(0),
+  displayOrder: z.coerce.number().finite().int().default(0),
 })
 
 export type EducationActionResult = {
   success: boolean
   message?: string
   error?: string
+  timestamp?: number
 }
 
 export async function createEducationAction(
@@ -30,10 +32,16 @@ export async function createEducationAction(
 ): Promise<EducationActionResult> {
   const admin = await getCurrentAdmin()
   if (!admin) {
-    return { success: false, error: 'Unauthorized: Session invalid or expired.' }
+    return {
+      success: false,
+      error: 'Unauthorized: Session invalid or expired.',
+      timestamp: Date.now(),
+    }
   }
 
-  const isCurrent = formData.get('isCurrent') === 'true' || formData.get('isCurrent') === 'on'
+  const isCurrent =
+    formData.get('isCurrent') === 'true' || formData.get('isCurrent') === 'on'
+  const rawOrder = formData.get('displayOrder')
   const rawInput = {
     institution: formData.get('institution'),
     degree: formData.get('degree'),
@@ -42,7 +50,8 @@ export async function createEducationAction(
     startDate: formData.get('startDate'),
     endDate: isCurrent ? undefined : formData.get('endDate') || undefined,
     isCurrent,
-    displayOrder: formData.get('displayOrder') || 0,
+    displayOrder:
+      typeof rawOrder === 'string' && rawOrder.trim() !== '' ? rawOrder : 0,
   }
 
   const parsed = EducationSchema.safeParse(rawInput)
@@ -50,6 +59,7 @@ export async function createEducationAction(
     return {
       success: false,
       error: parsed.error.issues[0]?.message || 'Validation error',
+      timestamp: Date.now(),
     }
   }
 
@@ -78,9 +88,18 @@ export async function createEducationAction(
     revalidatePath('/admin')
     revalidatePath('/')
 
-    return { success: true, message: 'Education entry created successfully.' }
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Database error occurred.' }
+    return {
+      success: true,
+      message: 'Education entry created successfully.',
+      timestamp: Date.now(),
+    }
+  } catch (err: unknown) {
+    console.error('[EDUCATION_CREATE_ERROR]', err)
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to create education entry.'),
+      timestamp: Date.now(),
+    }
   }
 }
 
@@ -90,10 +109,16 @@ export async function updateEducationAction(
 ): Promise<EducationActionResult> {
   const admin = await getCurrentAdmin()
   if (!admin) {
-    return { success: false, error: 'Unauthorized: Session invalid or expired.' }
+    return {
+      success: false,
+      error: 'Unauthorized: Session invalid or expired.',
+      timestamp: Date.now(),
+    }
   }
 
-  const isCurrent = formData.get('isCurrent') === 'true' || formData.get('isCurrent') === 'on'
+  const isCurrent =
+    formData.get('isCurrent') === 'true' || formData.get('isCurrent') === 'on'
+  const rawOrder = formData.get('displayOrder')
   const rawInput = {
     id: formData.get('id'),
     institution: formData.get('institution'),
@@ -103,7 +128,8 @@ export async function updateEducationAction(
     startDate: formData.get('startDate'),
     endDate: isCurrent ? undefined : formData.get('endDate') || undefined,
     isCurrent,
-    displayOrder: formData.get('displayOrder') || 0,
+    displayOrder:
+      typeof rawOrder === 'string' && rawOrder.trim() !== '' ? rawOrder : 0,
   }
 
   const parsed = EducationSchema.safeParse(rawInput)
@@ -111,6 +137,7 @@ export async function updateEducationAction(
     return {
       success: false,
       error: !parsed.success ? parsed.error.issues[0]?.message : 'Missing ID',
+      timestamp: Date.now(),
     }
   }
 
@@ -140,9 +167,18 @@ export async function updateEducationAction(
     revalidatePath('/admin')
     revalidatePath('/')
 
-    return { success: true, message: 'Education entry updated successfully.' }
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Database error occurred.' }
+    return {
+      success: true,
+      message: 'Education entry updated successfully.',
+      timestamp: Date.now(),
+    }
+  } catch (err: unknown) {
+    console.error('[EDUCATION_UPDATE_ERROR]', err)
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to update education entry.'),
+      timestamp: Date.now(),
+    }
   }
 }
 
@@ -152,12 +188,20 @@ export async function deleteEducationAction(
 ): Promise<EducationActionResult> {
   const admin = await getCurrentAdmin()
   if (!admin) {
-    return { success: false, error: 'Unauthorized: Session invalid or expired.' }
+    return {
+      success: false,
+      error: 'Unauthorized: Session invalid or expired.',
+      timestamp: Date.now(),
+    }
   }
 
   const id = formData.get('id')?.toString()
   if (!id) {
-    return { success: false, error: 'Missing education ID' }
+    return {
+      success: false,
+      error: 'Missing education ID',
+      timestamp: Date.now(),
+    }
   }
 
   try {
@@ -176,8 +220,17 @@ export async function deleteEducationAction(
     revalidatePath('/admin')
     revalidatePath('/')
 
-    return { success: true, message: 'Education entry deleted.' }
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Database error occurred.' }
+    return {
+      success: true,
+      message: 'Education entry deleted.',
+      timestamp: Date.now(),
+    }
+  } catch (err: unknown) {
+    console.error('[EDUCATION_DELETE_ERROR]', err)
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to delete education entry.'),
+      timestamp: Date.now(),
+    }
   }
 }

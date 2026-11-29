@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma'
 import { getCurrentAdmin } from '@/lib/auth'
 import { logAdminAction } from '@/lib/audit'
 import { deleteFromCloudinary, uploadToCloudinary } from '@/lib/cloudinary'
+import { getReadableErrorMessage } from '@/lib/errors'
 
 const MAX_CV_SIZE_BYTES = 5 * 1024 * 1024 // 5 MB
 
@@ -31,6 +32,14 @@ function sanitizePdfBaseName(fileName: string): string {
   return cleaned || 'resume'
 }
 
+function isPdfMimeOrExtension(file: File): boolean {
+  const mime = (file.type || '').toLowerCase()
+  if (mime === 'application/pdf' || mime === 'application/x-pdf') {
+    return true
+  }
+  return mime === '' && file.name.toLowerCase().endsWith('.pdf')
+}
+
 export async function uploadCVAction(
   _prevState: CVActionResult | null,
   formData: FormData
@@ -53,7 +62,7 @@ export async function uploadCVAction(
     }
   }
 
-  if (fileEntry.type !== 'application/pdf') {
+  if (!isPdfMimeOrExtension(fileEntry)) {
     return {
       success: false,
       error: 'Invalid file type. Only PDF documents (application/pdf) are accepted.',
@@ -85,11 +94,14 @@ export async function uploadCVAction(
     }
 
     const baseName = sanitizePdfBaseName(fileEntry.name)
-    const publicId = `${baseName}-${Date.now()}.pdf`
+    const publicId = `${baseName}-${Date.now()}`
 
+    // Upload PDFs as resourceType: 'image' with accessMode: 'public' so Cloudinary
+    // delivers inline Content-Type: application/pdf for <iframe> previews and fl_attachment downloads
     const uploadResult = await uploadToCloudinary(buffer, {
       folder: 'portfolio/cv',
-      resourceType: 'raw',
+      resourceType: 'image',
+      accessMode: 'public',
       publicId,
     })
 
@@ -105,7 +117,7 @@ export async function uploadCVAction(
           fileName: fileEntry.name,
           fileUrl: uploadResult.secureUrl,
           publicId: uploadResult.publicId,
-          fileSize: uploadResult.bytes || fileEntry.size,
+          fileSize: Number(uploadResult.bytes || fileEntry.size),
           isActive: shouldActivate,
         },
       })
@@ -130,12 +142,15 @@ export async function uploadCVAction(
       timestamp: Date.now(),
     }
   } catch (err: unknown) {
+    console.error('[CV_UPLOAD_ACTION_ERROR]', err)
     if (uploadedPublicId) {
-      await deleteFromCloudinary(uploadedPublicId, 'raw').catch(() => {})
+      await deleteFromCloudinary(uploadedPublicId, 'image').catch(() => {})
     }
-    const message =
-      err instanceof Error ? err.message : 'Failed to upload CV document.'
-    return { success: false, error: message, timestamp: Date.now() }
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to upload CV document.'),
+      timestamp: Date.now(),
+    }
   }
 }
 
@@ -199,9 +214,12 @@ export async function activateCVAction(
       timestamp: Date.now(),
     }
   } catch (err: unknown) {
-    const message =
-      err instanceof Error ? err.message : 'Failed to activate CV.'
-    return { success: false, error: message, timestamp: Date.now() }
+    console.error('[CV_ACTIVATE_ACTION_ERROR]', err)
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to activate CV.'),
+      timestamp: Date.now(),
+    }
   }
 }
 
@@ -240,7 +258,7 @@ export async function deleteCVAction(
       }
     }
 
-    // Delete from Cloudinary first via publicId
+    // Delete from Cloudinary first via publicId ('auto' handles both 'image' and legacy 'raw' CVs)
     await deleteFromCloudinary(cv.publicId, 'auto')
 
     // Delete from Prisma CV table
@@ -265,8 +283,11 @@ export async function deleteCVAction(
       timestamp: Date.now(),
     }
   } catch (err: unknown) {
-    const message =
-      err instanceof Error ? err.message : 'Failed to delete CV document.'
-    return { success: false, error: message, timestamp: Date.now() }
+    console.error('[CV_DELETE_ACTION_ERROR]', err)
+    return {
+      success: false,
+      error: getReadableErrorMessage(err, 'Failed to delete CV document.'),
+      timestamp: Date.now(),
+    }
   }
 }
