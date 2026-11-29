@@ -4,7 +4,7 @@ import { getCurrentAdmin } from '@/lib/auth'
 import AdminSidebar from './AdminSidebar'
 
 export const metadata = {
-  title: 'Admin Back Office',
+  title: 'Admin Console | Portfolio CMS',
   robots: {
     index: false,
     follow: false,
@@ -24,13 +24,13 @@ async function AuthenticatedAdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-black text-neutral-100 flex flex-col md:flex-row font-sans selection:bg-neutral-800 selection:text-white">
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col md:flex-row font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
       <AdminSidebar
         adminEmail={admin.email}
         adminRole={admin.role}
         adminId={admin.id}
       />
-      <main className="flex-1 min-w-0 bg-neutral-950/60 p-6 md:p-10 overflow-y-auto">
+      <main className="flex-1 min-w-0 bg-[#09090b] px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
         <div className="max-w-6xl mx-auto">{children}</div>
       </main>
     </div>
@@ -45,8 +45,9 @@ export default function AdminLayout({
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-black text-neutral-500 font-mono text-xs flex items-center justify-center">
-          Verifying perimeter authorization...
+        <div className="min-h-screen bg-[#09090b] text-zinc-400 text-sm flex items-center justify-center gap-3">
+          <span className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
+          <span>Loading admin workspace...</span>
         </div>
       }
     >
