@@ -6,7 +6,13 @@ import { prisma } from '@/lib/prisma'
 const CHAT_RATE_WINDOW_MS = 10 * 60 * 1000 // 10 minutes
 const CHAT_RATE_MAX_REQUESTS = 15
 const CONTEXT_CACHE_TTL_MS = 60 * 1000 // 60 seconds
-const GEMINI_MODEL = 'gemini-2.5-flash'
+const GEMINI_MODEL_CANDIDATES = [
+  'gemini-3.6-flash',
+  'gemini-3.5-flash',
+  'gemini-3.1-flash-lite',
+  'gemini-3.8-flash',
+  'gemini-2.5-flash',
+] as const
 const CONTACT_FALLBACK_EMAIL = 'salemzaafrou@gmail.com'
 
 interface RateBucket {
@@ -297,19 +303,71 @@ function buildSystemInstruction(portfolioContext: string): string {
   ].join('\n')
 }
 
+function getUpstreamStatus(error: unknown): number | undefined {
+  if (!error || typeof error !== 'object') return undefined
+  return (error as { status?: number }).status
+}
+
+function getErrorMessageText(error: unknown): string {
+  if (!error) return ''
+  if (error instanceof Error) return error.message
+  if (typeof error === 'object') {
+    return String((error as { message?: unknown }).message ?? '')
+  }
+  return String(error)
+}
+
 function isUpstreamRateOrOverloadError(error: unknown): boolean {
-  if (!error || typeof error !== 'object') return false
-  const maybeStatus = (error as { status?: number }).status
-  if (maybeStatus === 429 || maybeStatus === 503) return true
+  const status = getUpstreamStatus(error)
+  if (status === 429 || status === 503) return true
 
-  const message =
-    error instanceof Error
-      ? error.message
-      : String((error as { message?: unknown }).message ?? '')
-
-  return /429|RESOURCE_EXHAUSTED|quota|rate limit|overloaded|unavailable/i.test(
-    message
+  return /429|503|RESOURCE_EXHAUSTED|UNAVAILABLE|quota|rate limit|overloaded|high demand/i.test(
+    getErrorMessageText(error)
   )
+}
+
+function isFallbackEligibleError(error: unknown): boolean {
+  const status = getUpstreamStatus(error)
+  if (status === 404 || status === 429 || status === 503) return true
+
+  return (
+    isUpstreamRateOrOverloadError(error) ||
+    /404|NOT_FOUND|no longer available/i.test(getErrorMessageText(error))
+  )
+}
+
+async function generateReplyWithFallback(
+  ai: GoogleGenAI,
+  contents: Content[],
+  systemInstruction: string
+): Promise<string | null> {
+  let lastError: unknown = null
+
+  for (const model of GEMINI_MODEL_CANDIDATES) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents,
+        config: {
+          systemInstruction,
+          temperature: 0.4,
+          maxOutputTokens: 700,
+          thinkingConfig: { thinkingBudget: 0 },
+        },
+      })
+
+      const text = response.text?.trim()
+      if (text) return text
+    } catch (error) {
+      lastError = error
+      if (!isFallbackEligibleError(error)) {
+        throw error
+      }
+    }
+  }
+
+  if (lastError) throw lastError
+  return null
 }
 
 export async function POST(request: NextRequest) {
@@ -372,18 +430,14 @@ export async function POST(request: NextRequest) {
     ]
 
     const ai = new GoogleGenAI({ apiKey })
-    const response = await ai.models.generateContent({
-      model: GEMINI_MODEL,
+    const generatedText = await generateReplyWithFallback(
+      ai,
       contents,
-      config: {
-        systemInstruction: buildSystemInstruction(portfolio.context),
-        temperature: 0.4,
-        maxOutputTokens: 700,
-      },
-    })
+      buildSystemInstruction(portfolio.context)
+    )
 
     const reply =
-      response.text?.trim() ||
+      generatedText ||
       `I couldn't generate a complete answer right now. Please try rephrasing your question or contact Salem directly at ${portfolio.contactEmail}.`
 
     return NextResponse.json({ reply }, { status: 200 })
@@ -399,7 +453,10 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    console.error('[api/chat] Error handling portfolio chat request')
+    console.error(
+      '[api/chat] Error handling portfolio chat request:',
+      getErrorMessageText(error)
+    )
     return NextResponse.json(
       {
         error: `Something went wrong while generating a response. Please try again shortly or reach out to Salem at ${CONTACT_FALLBACK_EMAIL}.`,
