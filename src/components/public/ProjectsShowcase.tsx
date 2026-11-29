@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { Project, ProjectSkill, Skill } from '@prisma/client'
 import { ExternalLink, Star, Terminal } from 'lucide-react'
 import { GitHubIcon } from './SocialIcons'
+import Tilt3DCard from './Tilt3DCard'
 
 export type PublicProjectWithSkills = Project & {
   skills: (ProjectSkill & { skill: Skill })[]
@@ -53,15 +54,15 @@ export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
   return (
     <section
       id="projects"
-      className="scroll-mt-20 py-20 border-b border-white/10 bg-zinc-950/50"
+      className="scroll-mt-20 py-20 sm:py-24 border-b border-slate-200/80 bg-[#FAFAFA]"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2">
-            <p className="text-xs font-mono uppercase tracking-widest text-zinc-500">
+            <p className="text-xs font-mono font-semibold uppercase tracking-widest text-blue-600">
               02 // Selected Work
             </p>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
               Featured &amp; All Projects
             </h2>
           </div>
@@ -73,10 +74,10 @@ export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
                 key={tab.key}
                 type="button"
                 onClick={() => setFilter(tab.key)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-mono transition-colors cursor-pointer border ${
+                className={`px-3.5 py-2 rounded-lg text-xs font-mono transition-all cursor-pointer border shadow-xs ${
                   filter === tab.key
-                    ? 'bg-white text-black border-white font-semibold'
-                    : 'bg-black text-zinc-400 border-white/15 hover:text-white hover:border-white/30'
+                    ? 'bg-blue-600 text-white border-blue-600 font-semibold'
+                    : 'bg-white text-slate-600 border-slate-200 hover:text-slate-900 hover:border-slate-300 hover:bg-slate-50'
                 }`}
               >
                 {tab.label}
@@ -86,113 +87,133 @@ export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
         </div>
 
         {filtered.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-black p-12 text-center text-sm text-zinc-500">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-12 text-center text-sm text-slate-500 shadow-xs">
             No projects match this filter yet.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {filtered.map((project) => (
-              <article
+              <Tilt3DCard
                 key={project.id}
-                className="group rounded-2xl border border-white/10 bg-black overflow-hidden flex flex-col justify-between hover:border-white/30 transition-colors"
+                maxTilt={5}
+                perspective={1200}
+                scale={1}
+                glare
+                glareMaxOpacity={0.35}
+                className="group h-full rounded-2xl"
               >
-                <div>
-                  {/* Cover Image or Monochrome Code Placeholder */}
-                  <div className="relative h-52 border-b border-white/10 bg-zinc-950 overflow-hidden flex items-center justify-center">
-                    {project.imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={project.imageUrl}
-                        alt={project.title}
-                        className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-[1.02] transition-all duration-500"
-                      />
-                    ) : (
-                      <div className="flex flex-col items-center gap-2 text-zinc-600 px-6 text-center">
-                        <Terminal className="w-8 h-8 text-zinc-500" />
-                        <span className="font-mono text-xs text-zinc-500">
-                          /{project.slug}
-                        </span>
+                <article
+                  style={{ transformStyle: 'preserve-3d' }}
+                  className="h-full rounded-2xl border border-slate-200/80 bg-white flex flex-col justify-between shadow-sm group-hover:shadow-xl group-hover:border-slate-300/90 transition-all duration-300"
+                >
+                  <div style={{ transformStyle: 'preserve-3d' }}>
+                    {/* Cover Image or Light Code Placeholder */}
+                    <div
+                      style={{ transformStyle: 'preserve-3d' }}
+                      className="relative h-52 border-b border-slate-200/70 bg-gradient-to-br from-slate-50 to-slate-100 rounded-t-[15px] flex items-center justify-center"
+                    >
+                      <div className="absolute inset-0 rounded-t-[15px] overflow-hidden flex items-center justify-center">
+                        {project.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={project.imageUrl}
+                            alt={project.title}
+                            className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+                          />
+                        ) : (
+                          <div className="flex flex-col items-center gap-2 text-slate-500 px-6 text-center">
+                            <div className="w-12 h-12 rounded-xl bg-white border border-slate-200/80 shadow-xs flex items-center justify-center">
+                              <Terminal className="w-6 h-6 text-blue-600" />
+                            </div>
+                            <span className="font-mono text-xs text-slate-500">
+                              /{project.slug}
+                            </span>
+                          </div>
+                        )}
                       </div>
-                    )}
 
-                    {/* Top Badges */}
-                    <div className="absolute top-3 left-3 flex items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-full text-[11px] font-mono bg-black/85 border border-white/15 text-zinc-200 backdrop-blur-sm">
-                        {formatStatusLabel(project.status)}
-                      </span>
-
-                      {project.featured && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-white text-black">
-                          <Star className="w-3 h-3 fill-black" />
-                          Featured
+                      {/* Top Badges elevated with 3D parallax depth */}
+                      <div
+                        style={{ transform: 'translateZ(18px)' }}
+                        className="absolute top-3 left-3 z-10 flex items-center gap-2"
+                      >
+                        <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-medium bg-white/90 border border-slate-200/90 text-slate-700 backdrop-blur-md shadow-xs">
+                          {formatStatusLabel(project.status)}
                         </span>
+
+                        {project.featured && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-blue-600 text-white shadow-sm">
+                            <Star className="w-3 h-3 fill-white" />
+                            Featured
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Body */}
+                    <div className="p-6 space-y-4">
+                      <div>
+                        <h3 className="text-xl font-semibold text-slate-900 tracking-tight group-hover:text-blue-600 transition-colors">
+                          {project.title}
+                        </h3>
+                        <p className="text-xs font-mono text-slate-500 mt-0.5">
+                          /{project.slug}
+                        </p>
+                      </div>
+
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {project.description}
+                      </p>
+
+                      {project.skills.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {project.skills.map(({ skill }) => (
+                            <span
+                              key={skill.id}
+                              className="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium bg-slate-100 border border-slate-200/70 text-slate-700"
+                            >
+                              {skill.name}
+                            </span>
+                          ))}
+                        </div>
                       )}
                     </div>
                   </div>
 
-                  {/* Body */}
-                  <div className="p-6 space-y-4">
-                    <div>
-                      <h3 className="text-xl font-semibold text-white tracking-tight">
-                        {project.title}
-                      </h3>
-                      <p className="text-xs font-mono text-zinc-500 mt-0.5">
-                        /{project.slug}
-                      </p>
+                  {/* Links Footer */}
+                  <div className="relative z-30 px-6 py-4 border-t border-slate-100 bg-slate-50/70 rounded-b-[15px] flex items-center justify-between gap-4 text-xs font-mono">
+                    <div className="flex items-center gap-4">
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 font-semibold text-blue-600 hover:text-blue-700 hover:underline"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>Live Demo</span>
+                        </a>
+                      )}
+
+                      {project.githubUrl && (
+                        <a
+                          href={project.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition-colors"
+                        >
+                          <GitHubIcon className="w-3.5 h-3.5" />
+                          <span>GitHub Source</span>
+                        </a>
+                      )}
+
+                      {!project.liveUrl && !project.githubUrl && (
+                        <span className="text-slate-400">Private Repository</span>
+                      )}
                     </div>
-
-                    <p className="text-sm text-zinc-400 leading-relaxed">
-                      {project.description}
-                    </p>
-
-                    {project.skills.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {project.skills.map(({ skill }) => (
-                          <span
-                            key={skill.id}
-                            className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-white/5 border border-white/10 text-zinc-300"
-                          >
-                            {skill.name}
-                          </span>
-                        ))}
-                      </div>
-                    )}
                   </div>
-                </div>
-
-                {/* Links Footer */}
-                <div className="px-6 py-4 border-t border-white/10 bg-zinc-950/60 flex items-center justify-between gap-4 text-xs font-mono">
-                  <div className="flex items-center gap-4">
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-white hover:underline"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        <span>Live Demo</span>
-                      </a>
-                    )}
-
-                    {project.githubUrl && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-zinc-400 hover:text-white transition-colors"
-                      >
-                        <GitHubIcon className="w-3.5 h-3.5" />
-                        <span>GitHub Source</span>
-                      </a>
-                    )}
-
-                    {!project.liveUrl && !project.githubUrl && (
-                      <span className="text-zinc-600">Private Repository</span>
-                    )}
-                  </div>
-                </div>
-              </article>
+                </article>
+              </Tilt3DCard>
             ))}
           </div>
         )}
