@@ -32,31 +32,36 @@ const CATEGORY_META: Record<
     label: 'Frontend',
     tag: 'UI & Client',
     icon: Layers,
-    iconBadgeClass: 'bg-blue-50 border-blue-200/80 text-blue-600',
+    iconBadgeClass:
+      'bg-blue-50 border-blue-200/80 text-blue-600 dark:bg-blue-500/10 dark:border-blue-500/25 dark:text-blue-400',
   },
   BACKEND: {
     label: 'Backend',
     tag: 'APIs & Logic',
     icon: Server,
-    iconBadgeClass: 'bg-indigo-50 border-indigo-200/80 text-indigo-600',
+    iconBadgeClass:
+      'bg-indigo-50 border-indigo-200/80 text-indigo-600 dark:bg-indigo-500/10 dark:border-indigo-500/25 dark:text-indigo-400',
   },
   DATABASE: {
     label: 'Database',
     tag: 'Data & Storage',
     icon: Database,
-    iconBadgeClass: 'bg-emerald-50 border-emerald-200/80 text-emerald-600',
+    iconBadgeClass:
+      'bg-emerald-50 border-emerald-200/80 text-emerald-600 dark:bg-emerald-500/10 dark:border-emerald-500/25 dark:text-emerald-400',
   },
   DEVOPS_TOOLS: {
     label: 'DevOps & Tools',
     tag: 'Infra & CI/CD',
     icon: Wrench,
-    iconBadgeClass: 'bg-amber-50 border-amber-200/80 text-amber-600',
+    iconBadgeClass:
+      'bg-amber-50 border-amber-200/80 text-amber-600 dark:bg-amber-500/10 dark:border-amber-500/25 dark:text-amber-400',
   },
   SECURITY: {
     label: 'Security',
     tag: 'AppSec & Defense',
     icon: Shield,
-    iconBadgeClass: 'bg-slate-100 border-slate-200 text-slate-700',
+    iconBadgeClass:
+      'bg-slate-100 border-slate-200 text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300',
   },
 }
 
@@ -71,8 +76,8 @@ function SkillCategoryCard({ group }: { group: SkillGroup }) {
   const Icon = meta.icon
 
   return (
-    <div className="h-full rounded-2xl border border-slate-200/80 bg-white/95 backdrop-blur-xs p-5 sm:p-6 space-y-5 shadow-sm hover:shadow-md hover:border-slate-300/90 transition-all duration-300">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+    <div className="h-full rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white/95 dark:bg-[#0F172A]/90 backdrop-blur-xs p-5 sm:p-6 space-y-5 shadow-sm hover:shadow-md hover:border-slate-300/90 dark:hover:border-slate-700 transition-all duration-300">
+      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-4">
         <div className="flex items-center gap-3">
           <div
             className={`w-9 h-9 rounded-lg border flex items-center justify-center ${meta.iconBadgeClass}`}
@@ -80,14 +85,16 @@ function SkillCategoryCard({ group }: { group: SkillGroup }) {
             <Icon className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               {meta.label}
             </h3>
-            <p className="text-[11px] font-mono text-slate-500">{meta.tag}</p>
+            <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+              {meta.tag}
+            </p>
           </div>
         </div>
 
-        <span className="text-xs font-mono font-medium text-slate-600 px-2.5 py-0.5 rounded-full border border-slate-200/80 bg-slate-50">
+        <span className="text-xs font-mono font-medium text-slate-600 dark:text-slate-300 px-2.5 py-0.5 rounded-full border border-slate-200/80 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/70">
           {String(items.length).padStart(2, '0')}
         </span>
       </div>
@@ -96,25 +103,25 @@ function SkillCategoryCard({ group }: { group: SkillGroup }) {
         {items.map((skill) => (
           <div key={skill.id} className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-medium text-slate-900">
+              <span className="text-sm font-medium text-slate-900 dark:text-slate-100">
                 {skill.name}
               </span>
               {skill.level !== null && (
-                <span className="text-xs font-mono font-medium text-slate-500">
+                <span className="text-xs font-mono font-medium text-slate-500 dark:text-slate-400">
                   {skill.level}%
                 </span>
               )}
             </div>
 
             {skill.level !== null ? (
-              <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full"
+                  className="h-full bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-500 dark:to-indigo-500 rounded-full"
                   style={{ width: `${skill.level}%` }}
                 />
               </div>
             ) : (
-              <span className="inline-block text-[11px] font-mono text-slate-600 px-2 py-0.5 rounded-md border border-slate-200/80 bg-slate-50">
+              <span className="inline-block text-[11px] font-mono text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-md border border-slate-200/80 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70">
                 {category}
               </span>
             )}
@@ -193,25 +200,22 @@ export default function SkillsMatrix({
   return (
     <section
       id="skills"
-      className="relative z-10 scroll-mt-20 py-20 sm:py-24 border-b border-slate-200/80 bg-white overflow-x-clip"
+      className="relative z-10 scroll-mt-20 py-20 sm:py-24 border-b border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#090D16] overflow-x-clip transition-colors duration-300"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2">
-            <p className="text-xs font-mono font-semibold uppercase tracking-widest text-blue-600">
+            <p className="text-xs font-mono font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400">
               01 // Capabilities
             </p>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
               Technical Skills Matrix
             </h2>
           </div>
-          <p className="text-sm text-slate-600 max-w-md leading-relaxed">
-            Core technologies across full-stack engineering, database architecture, containerization, and application security.
-          </p>
         </div>
 
         {grouped.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200/80 bg-slate-50 p-10 text-center text-sm text-slate-500">
+          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0F172A]/90 p-10 text-center text-sm text-slate-500 dark:text-slate-400">
             Technical skills are being updated.
           </div>
         ) : (
@@ -225,10 +229,10 @@ export default function SkillsMatrix({
               >
                 <div className="relative w-[700px] h-[460px] flex items-center justify-center">
                   {/* Soft central studio aura */}
-                  <div className="absolute w-[380px] h-[380px] rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.09)_0%,rgba(99,102,241,0.04)_52%,transparent_75%)]" />
+                  <div className="absolute w-[380px] h-[380px] rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.09)_0%,rgba(99,102,241,0.04)_52%,transparent_75%)] dark:bg-[radial-gradient(circle,rgba(59,130,246,0.16)_0%,rgba(99,102,241,0.08)_52%,transparent_75%)]" />
 
                   {/* Inner telemetry ring */}
-                  <div className="absolute w-[310px] h-[310px] rounded-full border border-blue-200/80" />
+                  <div className="absolute w-[310px] h-[310px] rounded-full border border-blue-200/80 dark:border-blue-500/25" />
 
                   {/* Rotating dashed orbital ring with subtle blue accent nodes */}
                   <motion.div
@@ -238,14 +242,14 @@ export default function SkillsMatrix({
                       repeat: Infinity,
                       ease: 'linear',
                     }}
-                    className="absolute w-[470px] h-[470px] rounded-full border border-dashed border-slate-300/80"
+                    className="absolute w-[470px] h-[470px] rounded-full border border-dashed border-slate-300/80 dark:border-slate-700/80"
                   >
-                    <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-blue-600/80 ring-4 ring-blue-100" />
-                    <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-indigo-500/70 ring-4 ring-indigo-100" />
+                    <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-blue-600/80 dark:bg-blue-400/90 ring-4 ring-blue-100 dark:ring-blue-500/20" />
+                    <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-indigo-500/70 dark:bg-indigo-400/80 ring-4 ring-indigo-100 dark:ring-indigo-500/20" />
                   </motion.div>
 
                   {/* Outer architectural orbital halo */}
-                  <div className="absolute w-[650px] h-[650px] rounded-full border border-slate-200/75" />
+                  <div className="absolute w-[650px] h-[650px] rounded-full border border-slate-200/75 dark:border-slate-800/90" />
 
                   {/* Radial spoke hairlines linking center pedestal to surrounding orbital quadrants */}
                   <svg
@@ -258,51 +262,51 @@ export default function SkillsMatrix({
                       y1="230"
                       x2="40"
                       y2="95"
-                      stroke="#e2e8f0"
                       strokeWidth="1.2"
                       strokeDasharray="4 5"
+                      className="stroke-slate-200 dark:stroke-slate-800"
                     />
                     <line
                       x1="350"
                       y1="230"
                       x2="660"
                       y2="95"
-                      stroke="#e2e8f0"
                       strokeWidth="1.2"
                       strokeDasharray="4 5"
+                      className="stroke-slate-200 dark:stroke-slate-800"
                     />
                     <line
                       x1="350"
                       y1="230"
                       x2="45"
                       y2="365"
-                      stroke="#e2e8f0"
                       strokeWidth="1.2"
                       strokeDasharray="4 5"
+                      className="stroke-slate-200 dark:stroke-slate-800"
                     />
                     <line
                       x1="350"
                       y1="230"
                       x2="655"
                       y2="365"
-                      stroke="#e2e8f0"
                       strokeWidth="1.2"
                       strokeDasharray="4 5"
+                      className="stroke-slate-200 dark:stroke-slate-800"
                     />
                     <line
                       x1="350"
                       y1="230"
                       x2="350"
                       y2="450"
-                      stroke="#bfdbfe"
                       strokeWidth="1.2"
                       strokeDasharray="4 5"
+                      className="stroke-blue-200 dark:stroke-blue-500/35"
                     />
-                    <circle cx="40" cy="95" r="3" fill="#93c5fd" />
-                    <circle cx="660" cy="95" r="3" fill="#93c5fd" />
-                    <circle cx="45" cy="365" r="3" fill="#93c5fd" />
-                    <circle cx="655" cy="365" r="3" fill="#93c5fd" />
-                    <circle cx="350" cy="450" r="3.5" fill="#2563eb" />
+                    <circle cx="40" cy="95" r="3" className="fill-blue-300 dark:fill-blue-500/60" />
+                    <circle cx="660" cy="95" r="3" className="fill-blue-300 dark:fill-blue-500/60" />
+                    <circle cx="45" cy="365" r="3" className="fill-blue-300 dark:fill-blue-500/60" />
+                    <circle cx="655" cy="365" r="3" className="fill-blue-300 dark:fill-blue-500/60" />
+                    <circle cx="350" cy="450" r="3.5" className="fill-blue-600 dark:fill-blue-400" />
                   </svg>
                 </div>
               </div>
@@ -343,9 +347,9 @@ export default function SkillsMatrix({
                       }}
                       className="pointer-events-none relative mb-1 flex flex-col items-center"
                     >
-                      <div className="w-64 h-14 -mb-8 rounded-[100%] bg-blue-500/15 blur-xl" />
-                      <div className="w-56 h-10 rounded-[100%] border border-blue-200/90 bg-gradient-to-b from-blue-50/85 to-white/95 shadow-[0_8px_28px_rgba(37,99,235,0.14)] flex items-center justify-center">
-                        <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.2em] text-blue-600/90">
+                      <div className="w-64 h-14 -mb-8 rounded-[100%] bg-blue-500/15 dark:bg-blue-500/25 blur-xl" />
+                      <div className="w-56 h-10 rounded-[100%] border border-blue-200/90 dark:border-blue-500/30 bg-gradient-to-b from-blue-50/85 to-white/95 dark:from-blue-950/60 dark:to-slate-900/95 shadow-[0_8px_28px_rgba(37,99,235,0.14)] dark:shadow-[0_8px_28px_rgba(37,99,235,0.22)] flex items-center justify-center">
+                        <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.2em] text-blue-600/90 dark:text-blue-400">
                           Core Stack
                         </span>
                       </div>
@@ -403,11 +407,11 @@ export default function SkillsMatrix({
                 {/* Compact glowing orbital halo */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute w-64 h-64 sm:w-72 sm:h-72 rounded-full border border-dashed border-blue-200/80"
+                  className="pointer-events-none absolute w-64 h-64 sm:w-72 sm:h-72 rounded-full border border-dashed border-blue-200/80 dark:border-blue-500/25"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute w-80 h-80 rounded-full border border-slate-200/70"
+                  className="pointer-events-none absolute w-80 h-80 rounded-full border border-slate-200/70 dark:border-slate-800/80"
                 />
 
                 <PortraitCutout
@@ -418,7 +422,7 @@ export default function SkillsMatrix({
                   className="w-[220px] h-[270px]"
                 />
 
-                <div className="mt-2 px-3 py-1 rounded-full border border-blue-200 bg-blue-50/90 text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-blue-700">
+                <div className="mt-2 px-3 py-1 rounded-full border border-blue-200 dark:border-blue-500/30 bg-blue-50/90 dark:bg-blue-950/60 text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-blue-700 dark:text-blue-300">
                   Core Stack Architecture
                 </div>
               </div>

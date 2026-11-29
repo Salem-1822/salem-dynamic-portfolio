@@ -62,7 +62,7 @@ async function PortfolioContent() {
   const email = profile?.email || 'salemzaafrou@gmail.com'
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-slate-900 selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-[#FAFAFA] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 selection:bg-blue-600 selection:text-white transition-colors duration-300">
       <Navbar fullName={fullName} activeCv={activeCv} />
 
       <main className="flex-1">
@@ -96,16 +96,16 @@ async function PortfolioContent() {
 
 function PortfolioSkeleton() {
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-slate-900 animate-pulse">
-      <div className="h-16 border-b border-slate-200/80 bg-white/80 px-6 flex items-center justify-between max-w-6xl mx-auto">
-        <div className="h-6 w-36 rounded-md bg-slate-200/80" />
-        <div className="h-8 w-28 rounded-lg bg-slate-200/80" />
+    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 animate-pulse">
+      <div className="h-16 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#090D16]/85 px-6 flex items-center justify-between max-w-6xl mx-auto">
+        <div className="h-6 w-36 rounded-md bg-slate-200/80 dark:bg-slate-800/80" />
+        <div className="h-8 w-28 rounded-lg bg-slate-200/80 dark:bg-slate-800/80" />
       </div>
       <div className="max-w-6xl mx-auto px-6 py-24 space-y-6">
-        <div className="h-7 w-64 rounded-full bg-slate-200/80" />
-        <div className="h-14 w-96 max-w-full rounded-lg bg-slate-200/80" />
-        <div className="h-6 w-80 max-w-full rounded-md bg-slate-200/70" />
-        <div className="h-24 w-full max-w-2xl rounded-xl bg-slate-200/60" />
+        <div className="h-7 w-64 rounded-full bg-slate-200/80 dark:bg-slate-800/80" />
+        <div className="h-14 w-96 max-w-full rounded-lg bg-slate-200/80 dark:bg-slate-800/80" />
+        <div className="h-6 w-80 max-w-full rounded-md bg-slate-200/70 dark:bg-slate-800/60" />
+        <div className="h-24 w-full max-w-2xl rounded-xl bg-slate-200/60 dark:bg-slate-800/50" />
       </div>
     </div>
   )

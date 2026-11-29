@@ -79,8 +79,15 @@ export default function Tilt3DCard({
       if (glare && glareEl) {
         const glareX = (px * 100).toFixed(1)
         const glareY = (py * 100).toFixed(1)
+        const isDark = document.documentElement.classList.contains('dark')
+        const effectiveOpacity = isDark
+          ? Math.min(glareMaxOpacity * 0.35, 0.14)
+          : glareMaxOpacity
+        const accentTint = isDark
+          ? 'rgba(59, 130, 246, 0.10)'
+          : 'rgba(37, 99, 235, 0.06)'
         glareEl.style.opacity = '1'
-        glareEl.style.background = `radial-gradient(circle 280px at ${glareX}% ${glareY}%, rgba(255, 255, 255, ${glareMaxOpacity}), rgba(37, 99, 235, 0.06) 45%, transparent 72%)`
+        glareEl.style.background = `radial-gradient(circle 280px at ${glareX}% ${glareY}%, rgba(255, 255, 255, ${effectiveOpacity}), ${accentTint} 45%, transparent 72%)`
       }
     })
   }

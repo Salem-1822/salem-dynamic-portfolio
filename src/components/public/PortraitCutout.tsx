@@ -39,7 +39,7 @@ export default function PortraitCutout({
       {/* Ambient blue/indigo rim light glow behind the cutout */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-3 top-8 bottom-4 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.22)_0%,rgba(99,102,241,0.12)_48%,transparent_75%)] blur-2xl"
+        className="pointer-events-none absolute inset-x-3 top-8 bottom-4 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.22)_0%,rgba(99,102,241,0.12)_48%,transparent_75%)] dark:bg-[radial-gradient(circle,rgba(59,130,246,0.34)_0%,rgba(99,102,241,0.20)_48%,transparent_75%)] blur-2xl"
       />
 
       {/* Subtle floating breathing motion */}
@@ -91,9 +91,9 @@ export default function PortraitCutout({
                 transform: 'translateZ(26px)',
                 opacity: badgeOpacity ?? 1,
               }}
-              className="pointer-events-none absolute bottom-4 right-0 sm:-right-3 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-blue-200 bg-white/95 backdrop-blur-md shadow-md text-[11px] font-mono font-semibold text-slate-800 whitespace-nowrap"
+              className="pointer-events-none absolute bottom-4 right-0 sm:-right-3 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-blue-200 dark:border-blue-500/30 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md shadow-md text-[11px] font-mono font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap"
             >
-              <span className="w-2 h-2 rounded-full bg-blue-600 ring-2 ring-blue-100" />
+              <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400 ring-2 ring-blue-100 dark:ring-blue-500/25" />
               <span>Full-Stack &amp; Security</span>
             </motion.div>
           )}
@@ -117,8 +117,8 @@ export default function PortraitCutout({
         }
         className="pointer-events-none relative -mt-2 shrink-0 flex flex-col items-center"
       >
-        <div className="w-48 sm:w-60 h-4 rounded-[100%] bg-slate-900/15 blur-md" />
-        <div className="w-28 sm:w-36 h-2 -mt-3 rounded-[100%] bg-blue-950/20 blur-xs" />
+        <div className="w-48 sm:w-60 h-4 rounded-[100%] bg-slate-900/15 dark:bg-black/50 blur-md" />
+        <div className="w-28 sm:w-36 h-2 -mt-3 rounded-[100%] bg-blue-950/20 dark:bg-blue-500/20 blur-xs" />
       </motion.div>
     </div>
   )
