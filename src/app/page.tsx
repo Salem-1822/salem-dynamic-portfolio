@@ -1,12 +1,13 @@
 import { Suspense } from 'react'
 import { prisma } from '@/lib/prisma'
+import IntroLoader from '@/components/public/IntroLoader'
 import Navbar from '@/components/public/Navbar'
-import HeroSection from '@/components/public/HeroSection'
-import SkillsMatrix from '@/components/public/SkillsMatrix'
+import HeroSkillsStage from '@/components/public/HeroSkillsStage'
 import ProjectsShowcase from '@/components/public/ProjectsShowcase'
 import ExperienceEducationTimeline from '@/components/public/ExperienceEducationTimeline'
 import ContactSection from '@/components/public/ContactSection'
 import Footer from '@/components/public/Footer'
+import AiChatWidget from '@/components/public/AiChatWidget'
 
 async function PortfolioContent() {
   const [profile, skills, projects, experiences, educations, activeCv] =
@@ -61,12 +62,11 @@ async function PortfolioContent() {
   const email = profile?.email || 'salemzaafrou@gmail.com'
 
   return (
-    <div className="min-h-screen flex flex-col bg-black text-zinc-100 selection:bg-white selection:text-black">
+    <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-slate-900 selection:bg-blue-600 selection:text-white">
       <Navbar fullName={fullName} activeCv={activeCv} />
 
       <main className="flex-1">
-        <HeroSection profile={profile} activeCv={activeCv} />
-        <SkillsMatrix skills={skills} />
+        <HeroSkillsStage profile={profile} activeCv={activeCv} skills={skills} />
         <ProjectsShowcase projects={projects} />
         <ExperienceEducationTimeline
           experiences={experiences}
@@ -88,22 +88,24 @@ async function PortfolioContent() {
         githubUrl={profile?.githubUrl}
         linkedinUrl={profile?.linkedinUrl}
       />
+
+      <AiChatWidget />
     </div>
   )
 }
 
 function PortfolioSkeleton() {
   return (
-    <div className="min-h-screen bg-black text-zinc-100 animate-pulse">
-      <div className="h-16 border-b border-white/10 px-6 flex items-center justify-between max-w-6xl mx-auto">
-        <div className="h-6 w-36 rounded bg-zinc-900" />
-        <div className="h-8 w-28 rounded bg-zinc-900" />
+    <div className="min-h-screen bg-[#FAFAFA] text-slate-900 animate-pulse">
+      <div className="h-16 border-b border-slate-200/80 bg-white/80 px-6 flex items-center justify-between max-w-6xl mx-auto">
+        <div className="h-6 w-36 rounded-md bg-slate-200/80" />
+        <div className="h-8 w-28 rounded-lg bg-slate-200/80" />
       </div>
       <div className="max-w-6xl mx-auto px-6 py-24 space-y-6">
-        <div className="h-6 w-64 rounded-full bg-zinc-900" />
-        <div className="h-14 w-96 max-w-full rounded bg-zinc-900" />
-        <div className="h-6 w-80 max-w-full rounded bg-zinc-900" />
-        <div className="h-24 w-full max-w-2xl rounded bg-zinc-900/70" />
+        <div className="h-7 w-64 rounded-full bg-slate-200/80" />
+        <div className="h-14 w-96 max-w-full rounded-lg bg-slate-200/80" />
+        <div className="h-6 w-80 max-w-full rounded-md bg-slate-200/70" />
+        <div className="h-24 w-full max-w-2xl rounded-xl bg-slate-200/60" />
       </div>
     </div>
   )
@@ -111,8 +113,10 @@ function PortfolioSkeleton() {
 
 export default function HomePage() {
   return (
-    <Suspense fallback={<PortfolioSkeleton />}>
-      <PortfolioContent />
-    </Suspense>
+    <IntroLoader>
+      <Suspense fallback={<PortfolioSkeleton />}>
+        <PortfolioContent />
+      </Suspense>
+    </IntroLoader>
   )
 }
