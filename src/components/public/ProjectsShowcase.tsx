@@ -1,14 +1,15 @@
 'use client'
 
 import { useState } from 'react'
-import type { Project, ProjectSkill, Skill } from '@prisma/client'
-import { ExternalLink, Star, Terminal } from 'lucide-react'
+import { ExternalLink, Eye, Layers, Star, Terminal } from 'lucide-react'
+import ProjectDetailsModal, {
+  formatProjectStatusLabel,
+  type PublicProjectWithSkills,
+} from './ProjectDetailsModal'
 import { GitHubIcon } from './SocialIcons'
 import Tilt3DCard from './Tilt3DCard'
 
-export type PublicProjectWithSkills = Project & {
-  skills: (ProjectSkill & { skill: Skill })[]
-}
+export type { PublicProjectWithSkills }
 
 interface ProjectsShowcaseProps {
   projects: PublicProjectWithSkills[]
@@ -16,19 +17,10 @@ interface ProjectsShowcaseProps {
 
 type ProjectFilter = 'ALL' | 'FEATURED' | 'COMPLETED' | 'IN_PROGRESS'
 
-function formatStatusLabel(status: Project['status']): string {
-  switch (status) {
-    case 'COMPLETED':
-      return 'Completed'
-    case 'IN_PROGRESS':
-      return 'In Progress'
-    case 'ARCHIVED':
-      return 'Archived'
-  }
-}
-
 export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
   const [filter, setFilter] = useState<ProjectFilter>('ALL')
+  const [selectedProject, setSelectedProject] =
+    useState<PublicProjectWithSkills | null>(null)
 
   const counts = {
     ALL: projects.length,
@@ -54,7 +46,7 @@ export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
   return (
     <section
       id="projects"
-      className="scroll-mt-20 py-20 sm:py-24 border-b border-slate-200/80 dark:border-slate-800/80 bg-[#FAFAFA] dark:bg-[#090D16] transition-colors duration-300"
+      className="scroll-mt-20 py-20 sm:py-24 bg-transparent transition-colors duration-300"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -76,8 +68,8 @@ export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
                 onClick={() => setFilter(tab.key)}
                 className={`px-3.5 py-2 rounded-lg text-xs font-mono transition-all cursor-pointer border shadow-xs ${
                   filter === tab.key
-                    ? 'bg-blue-600 dark:bg-blue-600 text-white border-blue-600 font-semibold'
-                    : 'bg-white dark:bg-[#0F172A] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70'
+                    ? 'bg-blue-600 dark:bg-blue-600 text-white border-blue-600 font-semibold shadow-sm'
+                    : 'bg-white/80 dark:bg-slate-900/75 backdrop-blur-md text-slate-600 dark:text-slate-300 border-slate-200/90 dark:border-slate-800/90 hover:text-slate-900 dark:hover:text-white hover:border-blue-500/40 dark:hover:border-blue-500/40'
                 }`}
               >
                 {tab.label}
@@ -87,7 +79,7 @@ export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
         </div>
 
         {filtered.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0F172A]/90 p-12 text-center text-sm text-slate-500 dark:text-slate-400 shadow-xs">
+          <div className="glass-surface rounded-2xl p-12 text-center text-sm text-slate-500 dark:text-slate-400">
             No projects match this filter yet.
           </div>
         ) : (
@@ -104,9 +96,22 @@ export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
               >
                 <article
                   style={{ transformStyle: 'preserve-3d' }}
-                  className="h-full rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-[#0F172A]/90 flex flex-col justify-between shadow-sm group-hover:shadow-xl group-hover:border-slate-300/90 dark:group-hover:border-slate-700 transition-all duration-300"
+                  className="glass-card h-full rounded-2xl flex flex-col justify-between"
                 >
-                  <div style={{ transformStyle: 'preserve-3d' }}>
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedProject(project)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault()
+                        setSelectedProject(project)
+                      }
+                    }}
+                    aria-label={`View full details for ${project.title}`}
+                    style={{ transformStyle: 'preserve-3d' }}
+                    className="cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 rounded-t-[15px]"
+                  >
                     {/* Cover Image or Code Placeholder */}
                     <div
                       style={{ transformStyle: 'preserve-3d' }}
@@ -132,19 +137,28 @@ export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
                         )}
                       </div>
 
-                      {/* Top Badges elevated with 3D parallax depth */}
+                      {/* Top Glass Status & Stack Metric Pills elevated with 3D parallax */}
                       <div
                         style={{ transform: 'translateZ(18px)' }}
-                        className="absolute top-3 left-3 z-10 flex items-center gap-2"
+                        className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2"
                       >
-                        <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-medium bg-white/90 dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 backdrop-blur-md shadow-xs">
-                          {formatStatusLabel(project.status)}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-medium bg-white/85 dark:bg-slate-900/85 border border-white/75 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 backdrop-blur-md shadow-xs">
+                            {formatProjectStatusLabel(project.status)}
+                          </span>
 
-                        {project.featured && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-blue-600 text-white shadow-sm">
-                            <Star className="w-3 h-3 fill-white" />
-                            Featured
+                          {project.featured && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-blue-600/95 backdrop-blur-md text-white shadow-sm">
+                              <Star className="w-3 h-3 fill-white" />
+                              Featured
+                            </span>
+                          )}
+                        </div>
+
+                        {project.skills.length > 0 && (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-medium bg-white/85 dark:bg-slate-900/85 border border-white/75 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 backdrop-blur-md shadow-xs">
+                            <Layers className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+                            <span>{project.skills.length} Stack</span>
                           </span>
                         )}
                       </div>
@@ -161,7 +175,7 @@ export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
                         </p>
                       </div>
 
-                      <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                      <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">
                         {project.description}
                       </p>
 
@@ -170,7 +184,7 @@ export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
                           {project.skills.map(({ skill }) => (
                             <span
                               key={skill.id}
-                              className="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 text-slate-700 dark:text-slate-300"
+                              className="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium bg-slate-100/90 dark:bg-slate-800/85 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-300"
                             >
                               {skill.name}
                             </span>
@@ -180,9 +194,9 @@ export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
                     </div>
                   </div>
 
-                  {/* Links Footer */}
-                  <div className="relative z-30 px-6 py-4 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/70 rounded-b-[15px] flex items-center justify-between gap-4 text-xs font-mono">
-                    <div className="flex items-center gap-4">
+                  {/* Links & View Details Footer */}
+                  <div className="relative z-30 px-6 py-3.5 border-t border-slate-200/70 dark:border-slate-800/80 bg-slate-50/75 dark:bg-slate-900/60 rounded-b-[15px] flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+                    <div className="flex flex-wrap items-center gap-4">
                       {project.liveUrl && (
                         <a
                           href={project.liveUrl}
@@ -213,6 +227,16 @@ export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
                         </span>
                       )}
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProject(project)}
+                      aria-label={`View details for ${project.title}`}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200/90 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/85 backdrop-blur-md text-slate-700 dark:text-slate-200 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50/70 dark:hover:bg-blue-950/50 shadow-xs transition-all cursor-pointer shrink-0"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>View Details</span>
+                    </button>
                   </div>
                 </article>
               </Tilt3DCard>
@@ -220,6 +244,11 @@ export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
           </div>
         )}
       </div>
+
+      <ProjectDetailsModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </section>
   )
 }
