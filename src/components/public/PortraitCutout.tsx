@@ -36,10 +36,14 @@ export default function PortraitCutout({
     <div
       className={`relative flex flex-col items-center justify-end ${className}`}
     >
-      {/* Ambient blue/indigo rim light glow behind the cutout */}
+      {/* Ambient blue/indigo/cyan rim light glow + faint architectural halo behind the cutout */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-3 top-8 bottom-4 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.22)_0%,rgba(99,102,241,0.12)_48%,transparent_75%)] dark:bg-[radial-gradient(circle,rgba(59,130,246,0.34)_0%,rgba(99,102,241,0.20)_48%,transparent_75%)] blur-2xl"
+        className="pointer-events-none absolute inset-x-3 top-8 bottom-4 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.22)_0%,rgba(99,102,241,0.13)_45%,rgba(6,182,212,0.05)_65%,transparent_75%)] dark:bg-[radial-gradient(circle,rgba(59,130,246,0.34)_0%,rgba(99,102,241,0.20)_48%,transparent_75%)] blur-2xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-8 top-14 bottom-6 rounded-full border border-white/70 dark:border-blue-400/15 bg-gradient-to-b from-blue-50/20 via-transparent to-transparent dark:from-blue-500/5"
       />
 
       {/* Subtle floating breathing motion */}

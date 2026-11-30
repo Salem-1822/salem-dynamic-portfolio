@@ -76,8 +76,8 @@ function SkillCategoryCard({ group }: { group: SkillGroup }) {
   const Icon = meta.icon
 
   return (
-    <div className="h-full rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white/95 dark:bg-[#0F172A]/90 backdrop-blur-xs p-5 sm:p-6 space-y-5 shadow-sm hover:shadow-md hover:border-slate-300/90 dark:hover:border-slate-700 transition-all duration-300">
-      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-4">
+    <div className="glass-card h-full rounded-2xl p-5 sm:p-6 space-y-5">
+      <div className="flex items-center justify-between border-b border-slate-200/70 dark:border-slate-800/80 pb-4">
         <div className="flex items-center gap-3">
           <div
             className={`w-9 h-9 rounded-lg border flex items-center justify-center ${meta.iconBadgeClass}`}
@@ -200,7 +200,7 @@ export default function SkillsMatrix({
   return (
     <section
       id="skills"
-      className="relative z-10 scroll-mt-20 py-20 sm:py-24 border-b border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#090D16] overflow-x-clip transition-colors duration-300"
+      className="relative z-10 scroll-mt-20 py-20 sm:py-24 bg-white/45 dark:bg-slate-900/20 overflow-x-clip transition-colors duration-300"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -215,7 +215,7 @@ export default function SkillsMatrix({
         </div>
 
         {grouped.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0F172A]/90 p-10 text-center text-sm text-slate-500 dark:text-slate-400">
+          <div className="glass-surface rounded-2xl p-10 text-center text-sm text-slate-500 dark:text-slate-400">
             Technical skills are being updated.
           </div>
         ) : (
@@ -228,11 +228,11 @@ export default function SkillsMatrix({
                 className="pointer-events-none absolute inset-x-0 top-0 h-[460px] flex items-center justify-center z-0"
               >
                 <div className="relative w-[700px] h-[460px] flex items-center justify-center">
-                  {/* Soft central studio aura */}
-                  <div className="absolute w-[380px] h-[380px] rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.09)_0%,rgba(99,102,241,0.04)_52%,transparent_75%)] dark:bg-[radial-gradient(circle,rgba(59,130,246,0.16)_0%,rgba(99,102,241,0.08)_52%,transparent_75%)]" />
+                  {/* Soft central radial mesh aura */}
+                  <div className="absolute w-[420px] h-[420px] rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.11)_0%,rgba(99,102,241,0.06)_45%,rgba(6,182,212,0.03)_66%,transparent_76%)] dark:bg-[radial-gradient(circle,rgba(59,130,246,0.18)_0%,rgba(99,102,241,0.10)_48%,transparent_76%)] blur-xl" />
 
                   {/* Inner telemetry ring */}
-                  <div className="absolute w-[310px] h-[310px] rounded-full border border-blue-200/80 dark:border-blue-500/25" />
+                  <div className="absolute w-[310px] h-[310px] rounded-full border border-blue-300/75 dark:border-blue-500/30 shadow-[0_0_24px_rgba(59,130,246,0.08)]" />
 
                   {/* Rotating dashed orbital ring with subtle blue accent nodes */}
                   <motion.div
@@ -242,14 +242,14 @@ export default function SkillsMatrix({
                       repeat: Infinity,
                       ease: 'linear',
                     }}
-                    className="absolute w-[470px] h-[470px] rounded-full border border-dashed border-slate-300/80 dark:border-slate-700/80"
+                    className="absolute w-[470px] h-[470px] rounded-full border border-dashed border-slate-300/90 dark:border-slate-600/75"
                   >
-                    <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-blue-600/80 dark:bg-blue-400/90 ring-4 ring-blue-100 dark:ring-blue-500/20" />
-                    <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-indigo-500/70 dark:bg-indigo-400/80 ring-4 ring-indigo-100 dark:ring-indigo-500/20" />
+                    <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-blue-600/85 dark:bg-blue-400/90 ring-4 ring-blue-100 dark:ring-blue-500/25" />
+                    <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-indigo-500/75 dark:bg-indigo-400/80 ring-4 ring-indigo-100 dark:ring-indigo-500/20" />
                   </motion.div>
 
                   {/* Outer architectural orbital halo */}
-                  <div className="absolute w-[650px] h-[650px] rounded-full border border-slate-200/75 dark:border-slate-800/90" />
+                  <div className="absolute w-[650px] h-[650px] rounded-full border border-slate-300/65 dark:border-slate-800/90" />
 
                   {/* Radial spoke hairlines linking center pedestal to surrounding orbital quadrants */}
                   <svg
@@ -264,7 +264,7 @@ export default function SkillsMatrix({
                       y2="95"
                       strokeWidth="1.2"
                       strokeDasharray="4 5"
-                      className="stroke-slate-200 dark:stroke-slate-800"
+                      className="stroke-slate-300/80 dark:stroke-slate-700/80"
                     />
                     <line
                       x1="350"
@@ -273,7 +273,7 @@ export default function SkillsMatrix({
                       y2="95"
                       strokeWidth="1.2"
                       strokeDasharray="4 5"
-                      className="stroke-slate-200 dark:stroke-slate-800"
+                      className="stroke-slate-300/80 dark:stroke-slate-700/80"
                     />
                     <line
                       x1="350"
@@ -282,7 +282,7 @@ export default function SkillsMatrix({
                       y2="365"
                       strokeWidth="1.2"
                       strokeDasharray="4 5"
-                      className="stroke-slate-200 dark:stroke-slate-800"
+                      className="stroke-slate-300/80 dark:stroke-slate-700/80"
                     />
                     <line
                       x1="350"
@@ -291,7 +291,7 @@ export default function SkillsMatrix({
                       y2="365"
                       strokeWidth="1.2"
                       strokeDasharray="4 5"
-                      className="stroke-slate-200 dark:stroke-slate-800"
+                      className="stroke-slate-300/80 dark:stroke-slate-700/80"
                     />
                     <line
                       x1="350"
@@ -300,12 +300,12 @@ export default function SkillsMatrix({
                       y2="450"
                       strokeWidth="1.2"
                       strokeDasharray="4 5"
-                      className="stroke-blue-200 dark:stroke-blue-500/35"
+                      className="stroke-blue-300/85 dark:stroke-blue-500/40"
                     />
-                    <circle cx="40" cy="95" r="3" className="fill-blue-300 dark:fill-blue-500/60" />
-                    <circle cx="660" cy="95" r="3" className="fill-blue-300 dark:fill-blue-500/60" />
-                    <circle cx="45" cy="365" r="3" className="fill-blue-300 dark:fill-blue-500/60" />
-                    <circle cx="655" cy="365" r="3" className="fill-blue-300 dark:fill-blue-500/60" />
+                    <circle cx="40" cy="95" r="3" className="fill-blue-400/75 dark:fill-blue-500/65" />
+                    <circle cx="660" cy="95" r="3" className="fill-blue-400/75 dark:fill-blue-500/65" />
+                    <circle cx="45" cy="365" r="3" className="fill-blue-400/75 dark:fill-blue-500/65" />
+                    <circle cx="655" cy="365" r="3" className="fill-blue-400/75 dark:fill-blue-500/65" />
                     <circle cx="350" cy="450" r="3.5" className="fill-blue-600 dark:fill-blue-400" />
                   </svg>
                 </div>
@@ -407,11 +407,15 @@ export default function SkillsMatrix({
                 {/* Compact glowing orbital halo */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute w-64 h-64 sm:w-72 sm:h-72 rounded-full border border-dashed border-blue-200/80 dark:border-blue-500/25"
+                  className="pointer-events-none absolute w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.10)_0%,rgba(99,102,241,0.05)_50%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(59,130,246,0.16)_0%,transparent_72%)] blur-xl"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute w-80 h-80 rounded-full border border-slate-200/70 dark:border-slate-800/80"
+                  className="pointer-events-none absolute w-64 h-64 sm:w-72 sm:h-72 rounded-full border border-dashed border-blue-300/80 dark:border-blue-500/30"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute w-80 h-80 rounded-full border border-slate-300/70 dark:border-slate-800/80"
                 />
 
                 <PortraitCutout

@@ -34,16 +34,15 @@ export default function HeroSection({
   return (
     <section
       id="about"
-      className="relative z-20 scroll-mt-20 border-b border-slate-200/80 dark:border-slate-800/80 bg-[#FAFAFA] dark:bg-[#090D16] transition-colors duration-300"
+      className="relative z-20 scroll-mt-20 bg-transparent transition-colors duration-300"
     >
-      {/* Clipped background canvas (kept separate so the 3D portrait can glide cleanly below Hero) */}
+      {/* Ambient architectural lighting (clipped cleanly without trapping flying 3D portrait) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:24px_24px] opacity-45 dark:opacity-50" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_75%_15%,rgba(37,99,235,0.09),rgba(99,102,241,0.05),transparent_70%)] dark:bg-[radial-gradient(ellipse_70%_55%_at_75%_18%,rgba(59,130,246,0.16),rgba(99,102,241,0.10),transparent_70%)]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#FAFAFA]/90 dark:to-[#090D16]/95" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_65%_55%_at_76%_24%,rgba(59,130,246,0.10),rgba(99,102,241,0.06)_42%,rgba(6,182,212,0.03)_62%,transparent_76%)] dark:bg-[radial-gradient(ellipse_65%_55%_at_76%_24%,rgba(59,130,246,0.16),rgba(99,102,241,0.10)_42%,transparent_76%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_45%_40%_at_18%_75%,rgba(59,130,246,0.05),transparent_70%)] dark:bg-[radial-gradient(ellipse_45%_40%_at_18%_75%,rgba(59,130,246,0.08),transparent_70%)]" />
       </div>
 
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-20">
@@ -149,7 +148,11 @@ export default function HeroSection({
           </div>
 
           {/* Mobile/Tablet Lifelike 3D Cutout Portrait (< lg) */}
-          <div className="lg:hidden shrink-0 self-center">
+          <div className="lg:hidden relative shrink-0 self-center flex items-center justify-center">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute w-[260px] h-[260px] sm:w-[300px] sm:h-[300px] rounded-full border border-blue-200/70 dark:border-blue-500/20 bg-gradient-to-b from-white/70 via-blue-50/30 to-transparent dark:from-slate-800/35 dark:via-blue-950/20 dark:to-transparent shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]"
+            />
             <PortraitCutout
               alt={fullName}
               fallbackSrc={profile?.avatarUrl}
@@ -164,6 +167,16 @@ export default function HeroSection({
             ref={heroAnchorRef}
             className="hidden lg:flex relative z-30 shrink-0 w-[350px] h-[430px] items-center justify-center"
           >
+            {/* Stationary architectural glass halo & gradient ring staging the 3D Hero cutout */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 flex items-center justify-center"
+            >
+              <div className="absolute w-[340px] h-[340px] rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.10)_0%,rgba(99,102,241,0.06)_48%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(59,130,246,0.18)_0%,rgba(99,102,241,0.10)_48%,transparent_72%)] blur-2xl" />
+              <div className="absolute w-[320px] h-[320px] rounded-full border border-blue-200/70 dark:border-blue-500/20 bg-gradient-to-b from-white/75 via-blue-50/25 to-transparent dark:from-slate-900/50 dark:via-blue-950/20 dark:to-transparent backdrop-blur-[2px] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.95),0_12px_36px_-14px_rgba(37,99,235,0.14)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_12px_36px_-14px_rgba(37,99,235,0.22)]" />
+              <div className="absolute w-[380px] h-[380px] rounded-full border border-dashed border-slate-300/65 dark:border-slate-700/55" />
+            </div>
+
             {desktopPortrait}
           </div>
         </div>

@@ -27,7 +27,7 @@ export default function ExperienceEducationTimeline({
   educations,
 }: ExperienceEducationTimelineProps) {
   return (
-    <div className="bg-white dark:bg-[#090D16] border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-300">
+    <div className="bg-white/45 dark:bg-slate-900/20 transition-colors duration-300">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24 grid grid-cols-1 lg:grid-cols-2 gap-14">
         {/* Experience Timeline */}
         <section id="experience" className="scroll-mt-24 space-y-8">
@@ -44,7 +44,7 @@ export default function ExperienceEducationTimeline({
           </div>
 
           {experiences.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0F172A]/90 p-8 text-sm text-slate-500 dark:text-slate-400">
+            <div className="glass-surface rounded-2xl p-8 text-sm text-slate-500 dark:text-slate-400">
               No experience entries listed yet.
             </div>
           ) : (
@@ -60,7 +60,7 @@ export default function ExperienceEducationTimeline({
                     }`}
                   />
 
-                  <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-[#0F172A]/90 p-5 sm:p-6 space-y-3 shadow-sm hover:shadow-md hover:border-slate-300/80 dark:hover:border-slate-700 transition-all duration-300">
+                  <div className="glass-card rounded-2xl p-5 sm:p-6 space-y-3">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -135,7 +135,7 @@ export default function ExperienceEducationTimeline({
           </div>
 
           {educations.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0F172A]/90 p-8 text-sm text-slate-500 dark:text-slate-400">
+            <div className="glass-surface rounded-2xl p-8 text-sm text-slate-500 dark:text-slate-400">
               No education entries listed yet.
             </div>
           ) : (
@@ -151,7 +151,7 @@ export default function ExperienceEducationTimeline({
                     }`}
                   />
 
-                  <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-[#0F172A]/90 p-5 sm:p-6 space-y-3 shadow-sm hover:shadow-md hover:border-slate-300/80 dark:hover:border-slate-700 transition-all duration-300">
+                  <div className="glass-card rounded-2xl p-5 sm:p-6 space-y-3">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">

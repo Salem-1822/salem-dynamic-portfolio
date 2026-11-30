@@ -17,7 +17,7 @@ export default function Footer({
   linkedinUrl,
 }: FooterProps) {
   return (
-    <footer className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#090D16] py-10 transition-colors duration-300">
+    <footer className="bg-white/60 dark:bg-[#090D16]/75 backdrop-blur-sm py-10 transition-colors duration-300">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-500 dark:text-slate-400">
         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
           <span className="text-slate-900 dark:text-slate-100 font-semibold">

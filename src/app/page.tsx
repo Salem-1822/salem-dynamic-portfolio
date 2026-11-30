@@ -62,16 +62,25 @@ async function PortfolioContent() {
   const email = profile?.email || 'salemzaafrou@gmail.com'
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAFA] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 selection:bg-blue-600 selection:text-white transition-colors duration-300">
+    <div className="relative min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 selection:bg-blue-600 selection:text-white transition-colors duration-300">
+      {/* Persistent subtle engineering dot-grid canvas */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-engineering-grid"
+      />
+
       <Navbar fullName={fullName} activeCv={activeCv} />
 
-      <main className="flex-1">
+      <main className="relative z-10 flex-1">
         <HeroSkillsStage profile={profile} activeCv={activeCv} skills={skills} />
+        <div aria-hidden="true" className="section-divider" />
         <ProjectsShowcase projects={projects} />
+        <div aria-hidden="true" className="section-divider" />
         <ExperienceEducationTimeline
           experiences={experiences}
           educations={educations}
         />
+        <div aria-hidden="true" className="section-divider" />
         <ContactSection
           email={email}
           location={location}
@@ -81,6 +90,7 @@ async function PortfolioContent() {
         />
       </main>
 
+      <div aria-hidden="true" className="relative z-10 section-divider" />
       <Footer
         fullName={fullName}
         location={location}
@@ -96,7 +106,7 @@ async function PortfolioContent() {
 
 function PortfolioSkeleton() {
   return (
-    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 animate-pulse">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 animate-pulse">
       <div className="h-16 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#090D16]/85 px-6 flex items-center justify-between max-w-6xl mx-auto">
         <div className="h-6 w-36 rounded-md bg-slate-200/80 dark:bg-slate-800/80" />
         <div className="h-8 w-28 rounded-lg bg-slate-200/80 dark:bg-slate-800/80" />

@@ -52,9 +52,15 @@ export default function ContactSection({
   return (
     <section
       id="contact"
-      className="scroll-mt-20 py-20 sm:py-24 bg-[#FAFAFA] dark:bg-[#090D16] transition-colors duration-300"
+      className="relative scroll-mt-20 py-20 sm:py-24 bg-transparent overflow-hidden transition-colors duration-300"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Ambient radial mesh lighting behind Contact */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_72%_45%,rgba(59,130,246,0.08),rgba(99,102,241,0.05)_48%,rgba(6,182,212,0.03)_66%,transparent_76%)] dark:bg-[radial-gradient(ellipse_60%_50%_at_72%_45%,rgba(59,130,246,0.13),rgba(99,102,241,0.08)_50%,transparent_76%)]"
+      />
+
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Info Column */}
           <div className="lg:col-span-5 space-y-6">
@@ -73,7 +79,7 @@ export default function ContactSection({
             <div className="space-y-3.5 pt-2 text-sm">
               <a
                 href={`mailto:${email}`}
-                className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-[#0F172A]/90 shadow-xs hover:border-blue-300 dark:hover:border-blue-500/40 hover:shadow-sm transition-all"
+                className="glass-card flex items-center gap-3 p-3.5 rounded-xl"
               >
                 <span className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/25 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                   <Mail className="w-4 h-4" />
@@ -83,7 +89,7 @@ export default function ContactSection({
                 </span>
               </a>
 
-              <div className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-[#0F172A]/90 shadow-xs">
+              <div className="glass-surface flex items-center gap-3 p-3.5 rounded-xl">
                 <span className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-400 flex items-center justify-center shrink-0">
                   <MapPin className="w-4 h-4" />
                 </span>
@@ -93,7 +99,7 @@ export default function ContactSection({
               </div>
 
               {phone && (
-                <div className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-[#0F172A]/90 shadow-xs">
+                <div className="glass-surface flex items-center gap-3 p-3.5 rounded-xl">
                   <span className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-400 flex items-center justify-center shrink-0">
                     <Phone className="w-4 h-4" />
                   </span>
@@ -111,7 +117,7 @@ export default function ContactSection({
                     href={githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A]/90 shadow-xs text-xs font-mono text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-500/40 hover:bg-blue-50/40 dark:hover:bg-blue-950/40 transition-all"
+                    className="glass-card inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400"
                   >
                     <GitHubIcon className="w-4 h-4" />
                     <span>GitHub</span>
@@ -123,7 +129,7 @@ export default function ContactSection({
                     href={linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A]/90 shadow-xs text-xs font-mono text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-500/40 hover:bg-blue-50/40 dark:hover:bg-blue-950/40 transition-all"
+                    className="glass-card inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400"
                   >
                     <LinkedInIcon className="w-4 h-4" />
                     <span>LinkedIn</span>
@@ -138,7 +144,7 @@ export default function ContactSection({
             <form
               ref={formRef}
               action={formAction}
-              className="rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-[#0F172A]/90 p-6 sm:p-8 space-y-5 shadow-sm"
+              className="glass-surface rounded-2xl p-6 sm:p-8 space-y-5"
             >
               {feedback?.success && feedback.message && (
                 <div className="p-4 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 text-sm flex items-start gap-2.5">
