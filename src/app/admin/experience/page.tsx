@@ -1,10 +1,17 @@
 import { Suspense } from 'react'
+import { notFound } from 'next/navigation'
+import { getCurrentAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import ExperienceManager from './ExperienceManager'
 import AdminPageHeader from '../_components/AdminPageHeader'
 import { Briefcase } from 'lucide-react'
 
 async function ExperienceLoader() {
+  const admin = await getCurrentAdmin()
+  if (!admin) {
+    notFound()
+  }
+
   const [experiences, allSkills] = await Promise.all([
     prisma.experience.findMany({
       include: {

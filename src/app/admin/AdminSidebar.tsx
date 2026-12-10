@@ -23,7 +23,6 @@ import { adminLogoutAction } from './actions'
 interface AdminSidebarProps {
   adminEmail: string
   adminRole: string
-  adminId: string
 }
 
 const navItems = [

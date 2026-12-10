@@ -7,6 +7,7 @@ import { getCurrentAdmin } from '@/lib/auth'
 import { logAdminAction } from '@/lib/audit'
 import { deleteFromCloudinary, uploadToCloudinary } from '@/lib/cloudinary'
 import { getReadableErrorMessage } from '@/lib/errors'
+import { invalidatePortfolioContextCache } from '@/lib/portfolio-context'
 
 const MAX_CV_SIZE_BYTES = 5 * 1024 * 1024 // 5 MB
 
@@ -130,6 +131,7 @@ export async function uploadCVAction(
       entityId: createdCV.id,
     })
 
+    invalidatePortfolioContextCache()
     revalidatePath('/admin/cv')
     revalidatePath('/admin')
     revalidatePath('/')
@@ -204,6 +206,7 @@ export async function activateCVAction(
       entityId: activated.id,
     })
 
+    invalidatePortfolioContextCache()
     revalidatePath('/admin/cv')
     revalidatePath('/admin')
     revalidatePath('/')
@@ -273,6 +276,7 @@ export async function deleteCVAction(
       entityId: cv.id,
     })
 
+    invalidatePortfolioContextCache()
     revalidatePath('/admin/cv')
     revalidatePath('/admin')
     revalidatePath('/')

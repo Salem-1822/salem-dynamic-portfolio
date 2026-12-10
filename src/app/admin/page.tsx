@@ -1,5 +1,7 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { getCurrentAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import AdminPageHeader from './_components/AdminPageHeader'
 import {
@@ -30,6 +32,11 @@ function getAuditBadgeStyle(action: string): string {
 }
 
 async function DashboardMetrics() {
+  const admin = await getCurrentAdmin()
+  if (!admin) {
+    notFound()
+  }
+
   const [totalProjects, totalSkills, unreadMessages, activeCV, recentLogs] =
     await Promise.all([
       prisma.project.count(),

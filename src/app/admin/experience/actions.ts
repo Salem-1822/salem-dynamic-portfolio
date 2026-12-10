@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma'
 import { getCurrentAdmin } from '@/lib/auth'
 import { logAdminAction } from '@/lib/audit'
 import { getReadableErrorMessage } from '@/lib/errors'
+import { invalidatePortfolioContextCache } from '@/lib/portfolio-context'
 
 const ExperienceSchema = z.object({
   id: z.string().optional(),
@@ -111,6 +112,7 @@ export async function createExperienceAction(
       entityId: experience.id,
     })
 
+    invalidatePortfolioContextCache()
     revalidatePath('/admin/experience')
     revalidatePath('/admin')
     revalidatePath('/')
@@ -208,6 +210,7 @@ export async function updateExperienceAction(
       entityId: experienceId,
     })
 
+    invalidatePortfolioContextCache()
     revalidatePath('/admin/experience')
     revalidatePath('/admin')
     revalidatePath('/')
@@ -261,6 +264,7 @@ export async function deleteExperienceAction(
       entityId: experience.id,
     })
 
+    invalidatePortfolioContextCache()
     revalidatePath('/admin/experience')
     revalidatePath('/admin')
     revalidatePath('/')

@@ -51,12 +51,18 @@ function checkContactRateLimit(ip: string): {
 } {
   const now = Date.now()
 
-  // Prune stale records periodically to keep memory bounded
-  if (contactRateLimitMap.size > 500) {
+  // Prune stale records and bound map size to keep memory strictly capped
+  if (contactRateLimitMap.size >= 500) {
     for (const [key, entry] of contactRateLimitMap.entries()) {
       if (now > entry.resetAt) {
         contactRateLimitMap.delete(key)
       }
+    }
+
+    while (contactRateLimitMap.size >= 1000) {
+      const oldestKey = contactRateLimitMap.keys().next().value
+      if (oldestKey === undefined) break
+      contactRateLimitMap.delete(oldestKey)
     }
   }
 
@@ -86,6 +92,17 @@ export async function submitContactMessageAction(
   formData: FormData
 ): Promise<ContactActionResult> {
   try {
+    // Silent honeypot protection against automated spam bots
+    const honeypot = formData.get('website')
+    if (typeof honeypot === 'string' && honeypot.trim().length > 0) {
+      return {
+        success: true,
+        message:
+          'Message received. Thank you for reaching out — I will respond shortly.',
+        timestamp: Date.now(),
+      }
+    }
+
     const headerStore = await headers()
     const clientIp =
       headerStore.get('x-forwarded-for')?.split(',')[0].trim() ||
@@ -139,7 +156,8 @@ export async function submitContactMessageAction(
       success: false,
       error: getReadableErrorMessage(
         err,
-        'Unable to submit your message right now. Please try again later.'
+        'Unable to submit your message right now. Please try again later.',
+        { isPublic: true }
       ),
       timestamp: Date.now(),
     }

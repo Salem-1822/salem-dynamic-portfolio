@@ -1,10 +1,17 @@
 import { Suspense } from 'react'
+import { notFound } from 'next/navigation'
+import { getCurrentAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import ProjectManager from './ProjectManager'
 import AdminPageHeader from '../_components/AdminPageHeader'
 import { FolderGit2 } from 'lucide-react'
 
 async function ProjectsLoader() {
+  const admin = await getCurrentAdmin()
+  if (!admin) {
+    notFound()
+  }
+
   const [projects, allSkills] = await Promise.all([
     prisma.project.findMany({
       include: {

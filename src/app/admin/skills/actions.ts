@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma'
 import { getCurrentAdmin } from '@/lib/auth'
 import { logAdminAction } from '@/lib/audit'
 import { getReadableErrorMessage } from '@/lib/errors'
+import { invalidatePortfolioContextCache } from '@/lib/portfolio-context'
 import { SkillCategory } from '@prisma/client'
 
 const SkillSchema = z.object({
@@ -81,6 +82,7 @@ export async function createSkillAction(
       entityId: skill.id,
     })
 
+    invalidatePortfolioContextCache()
     revalidatePath('/admin/skills')
     revalidatePath('/admin')
     revalidatePath('/')
@@ -154,6 +156,7 @@ export async function updateSkillAction(
       entityId: skill.id,
     })
 
+    invalidatePortfolioContextCache()
     revalidatePath('/admin/skills')
     revalidatePath('/admin')
     revalidatePath('/')
@@ -203,6 +206,7 @@ export async function deleteSkillAction(
       entityId: skill.id,
     })
 
+    invalidatePortfolioContextCache()
     revalidatePath('/admin/skills')
     revalidatePath('/admin')
     revalidatePath('/')

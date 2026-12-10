@@ -8,6 +8,7 @@ import { getCurrentAdmin } from '@/lib/auth'
 import { logAdminAction } from '@/lib/audit'
 import { uploadToCloudinary } from '@/lib/cloudinary'
 import { getReadableErrorMessage } from '@/lib/errors'
+import { invalidatePortfolioContextCache } from '@/lib/portfolio-context'
 
 const ALLOWED_IMAGE_TYPES = new Set([
   'image/jpeg',
@@ -32,8 +33,12 @@ function normalizeOptionalUrl(entry: FormDataEntryValue | null): string | undefi
   if (typeof entry !== 'string') return undefined
   const trimmed = entry.trim()
   if (!trimmed) return undefined
-  if (trimmed.startsWith('/')) return trimmed
-  if (!/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(trimmed) && trimmed.includes('.')) {
+  if (trimmed.startsWith('//') || trimmed.startsWith('/')) return trimmed
+  if (
+    !/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(trimmed) &&
+    !trimmed.includes(':') &&
+    trimmed.includes('.')
+  ) {
     return `https://${trimmed}`
   }
   return trimmed
@@ -45,7 +50,7 @@ const optionalUrlSchema = z
   .refine(
     (val) => {
       if (!val) return true
-      if (val.startsWith('/')) return true
+      if (val.startsWith('//') || val.startsWith('/')) return false
       try {
         const u = new URL(val)
         return u.protocol === 'http:' || u.protocol === 'https:'
@@ -85,6 +90,63 @@ function isAllowedImageFile(file: File): boolean {
   return mime === '' && ALLOWED_IMAGE_EXTENSIONS.test(file.name)
 }
 
+function hasValidImageMagicBytes(buffer: Buffer): boolean {
+  // JPEG: FF D8 FF
+  if (
+    buffer.length >= 3 &&
+    buffer[0] === 0xff &&
+    buffer[1] === 0xd8 &&
+    buffer[2] === 0xff
+  ) {
+    return true
+  }
+
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    buffer.length >= 8 &&
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a
+  ) {
+    return true
+  }
+
+  // WebP: "RIFF" .... "WEBP"
+  if (
+    buffer.length >= 12 &&
+    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return true
+  }
+
+  // GIF: "GIF87a" or "GIF89a"
+  if (buffer.length >= 6) {
+    const header = buffer.subarray(0, 6).toString('ascii')
+    if (header === 'GIF87a' || header === 'GIF89a') {
+      return true
+    }
+  }
+
+  // AVIF: .... "ftyp" ("avif" | "avis")
+  if (
+    buffer.length >= 12 &&
+    buffer.subarray(4, 8).toString('ascii') === 'ftyp'
+  ) {
+    const brand = buffer.subarray(8, 12).toString('ascii')
+    if (brand === 'avif' || brand === 'avis') {
+      return true
+    }
+  }
+
+  return false
+}
+
 async function resolveCoverImage(
   formData: FormData,
   fallbackUrl: string | undefined
@@ -108,6 +170,14 @@ async function resolveCoverImage(
 
     const arrayBuffer = await fileEntry.arrayBuffer()
     const buffer = Buffer.from(arrayBuffer)
+
+    if (!hasValidImageMagicBytes(buffer)) {
+      return {
+        url: null,
+        error: 'Invalid image file signature. Upload a valid JPEG, PNG, or WebP image.',
+      }
+    }
+
     const uploaded = await uploadToCloudinary(buffer, {
       folder: 'portfolio/projects',
       resourceType: 'image',
@@ -241,6 +311,7 @@ export async function createProjectAction(
       entityId: project.id,
     })
 
+    invalidatePortfolioContextCache()
     revalidatePath('/admin/projects')
     revalidatePath('/admin')
     revalidatePath('/')
@@ -381,6 +452,7 @@ export async function updateProjectAction(
       entityId: project.id,
     })
 
+    invalidatePortfolioContextCache()
     revalidatePath('/admin/projects')
     revalidatePath('/admin')
     revalidatePath('/')
@@ -430,6 +502,7 @@ export async function deleteProjectAction(
       entityId: project.id,
     })
 
+    invalidatePortfolioContextCache()
     revalidatePath('/admin/projects')
     revalidatePath('/admin')
     revalidatePath('/')

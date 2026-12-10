@@ -1,10 +1,17 @@
 import { Suspense } from 'react'
+import { notFound } from 'next/navigation'
+import { getCurrentAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import CVManager from './CVManager'
 import AdminPageHeader from '../_components/AdminPageHeader'
 import { FileText } from 'lucide-react'
 
 async function CVLoader() {
+  const admin = await getCurrentAdmin()
+  if (!admin) {
+    notFound()
+  }
+
   const cvs = await prisma.cV.findMany({
     orderBy: [{ isActive: 'desc' }, { uploadedAt: 'desc' }],
     include: {

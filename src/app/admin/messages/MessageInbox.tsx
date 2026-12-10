@@ -248,7 +248,7 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
                       <span className="font-mono text-zinc-500">
                         &lt;
                         <a
-                          href={`mailto:${selectedMessage.email}`}
+                          href={`mailto:${encodeURIComponent(selectedMessage.email)}`}
                           className="text-indigo-400 hover:text-indigo-300 hover:underline"
                         >
                           {selectedMessage.email}
@@ -286,7 +286,7 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
                     </form>
 
                     <a
-                      href={`mailto:${selectedMessage.email}?subject=${encodeURIComponent(
+                      href={`mailto:${encodeURIComponent(selectedMessage.email)}?subject=${encodeURIComponent(
                         `Re: ${selectedMessage.subject}`
                       )}`}
                       className={ui.primaryBtn}

@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma'
 import { getCurrentAdmin } from '@/lib/auth'
 import { logAdminAction } from '@/lib/audit'
 import { getReadableErrorMessage } from '@/lib/errors'
+import { invalidatePortfolioContextCache } from '@/lib/portfolio-context'
 
 const EducationSchema = z.object({
   id: z.string().optional(),
@@ -84,6 +85,7 @@ export async function createEducationAction(
       entityId: education.id,
     })
 
+    invalidatePortfolioContextCache()
     revalidatePath('/admin/education')
     revalidatePath('/admin')
     revalidatePath('/')
@@ -163,6 +165,7 @@ export async function updateEducationAction(
       entityId: education.id,
     })
 
+    invalidatePortfolioContextCache()
     revalidatePath('/admin/education')
     revalidatePath('/admin')
     revalidatePath('/')
@@ -216,6 +219,7 @@ export async function deleteEducationAction(
       entityId: education.id,
     })
 
+    invalidatePortfolioContextCache()
     revalidatePath('/admin/education')
     revalidatePath('/admin')
     revalidatePath('/')

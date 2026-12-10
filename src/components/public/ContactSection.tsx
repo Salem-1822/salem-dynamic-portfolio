@@ -144,8 +144,22 @@ export default function ContactSection({
             <form
               ref={formRef}
               action={formAction}
-              className="glass-surface rounded-2xl p-6 sm:p-8 space-y-5"
+              className="relative glass-surface rounded-2xl p-6 sm:p-8 space-y-5"
             >
+              {/* Off-screen honeypot field for automated bot filtering */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+              >
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
               {feedback?.success && feedback.message && (
                 <div className="p-4 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 text-sm flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />

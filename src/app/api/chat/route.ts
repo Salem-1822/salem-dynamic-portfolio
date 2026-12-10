@@ -1,34 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { GoogleGenAI, type Content } from '@google/genai'
 import { z } from 'zod'
-import { prisma } from '@/lib/prisma'
+import {
+  CONTACT_FALLBACK_EMAIL,
+  getCachedFallbackEmail,
+  getCachedPortfolioContext,
+} from '@/lib/portfolio-context'
 
 const CHAT_RATE_WINDOW_MS = 10 * 60 * 1000 // 10 minutes
 const CHAT_RATE_MAX_REQUESTS = 15
-const CONTEXT_CACHE_TTL_MS = 60 * 1000 // 60 seconds
+const MAX_CHAT_REQUEST_BYTES = 16 * 1024 // 16 KB
+const GEMINI_REQUEST_TIMEOUT_MS = 15_000
 const GEMINI_MODEL_CANDIDATES = [
-  'gemini-3.6-flash',
-  'gemini-3.5-flash',
-  'gemini-3.1-flash-lite',
-  'gemini-3.8-flash',
   'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
 ] as const
-const CONTACT_FALLBACK_EMAIL = 'salemzaafrou@gmail.com'
 
 interface RateBucket {
   count: number
   resetAt: number
 }
 
-interface PortfolioContextCache {
-  context: string
-  contactEmail: string
-  expiresAt: number
-}
-
 const rateLimitBuckets = new Map<string, RateBucket>()
-let cachedPortfolio: PortfolioContextCache | null = null
-let pendingContextBuild: Promise<PortfolioContextCache> | null = null
 
 const ChatHistoryTurnSchema = z.object({
   role: z.enum(['user', 'model']),
@@ -45,7 +38,11 @@ const ChatRequestSchema = z.object({
     .trim()
     .min(1, 'Please enter a message.')
     .max(500, 'Message must be 500 characters or fewer.'),
-  history: z.array(ChatHistoryTurnSchema).optional().default([]),
+  history: z
+    .array(ChatHistoryTurnSchema)
+    .max(6, 'Conversation history cannot exceed 6 turns.')
+    .optional()
+    .default([]),
 })
 
 function extractClientIp(request: NextRequest): string {
@@ -67,11 +64,17 @@ function checkChatRateLimit(ip: string): {
 } {
   const now = Date.now()
 
-  if (rateLimitBuckets.size > 1000) {
+  if (rateLimitBuckets.size >= 1000) {
     for (const [key, entry] of rateLimitBuckets.entries()) {
       if (now > entry.resetAt) {
         rateLimitBuckets.delete(key)
       }
+    }
+
+    while (rateLimitBuckets.size >= 2000) {
+      const oldestKey = rateLimitBuckets.keys().next().value
+      if (oldestKey === undefined) break
+      rateLimitBuckets.delete(oldestKey)
     }
   }
 
@@ -93,197 +96,6 @@ function checkChatRateLimit(ip: string): {
 
   existing.count += 1
   return { allowed: true }
-}
-
-function formatMonthYear(date: Date): string {
-  return date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-  })
-}
-
-async function buildPortfolioContextFromDb(): Promise<PortfolioContextCache> {
-  const [profile, skills, projects, experiences, educations, activeCv] =
-    await Promise.all([
-      prisma.profile.findFirst(),
-      prisma.skill.findMany({
-        orderBy: [
-          { category: 'asc' },
-          { displayOrder: 'asc' },
-          { name: 'asc' },
-        ],
-      }),
-      prisma.project.findMany({
-        orderBy: [
-          { featured: 'desc' },
-          { displayOrder: 'asc' },
-          { createdAt: 'desc' },
-        ],
-        include: {
-          skills: {
-            include: {
-              skill: {
-                select: { name: true, category: true },
-              },
-            },
-          },
-        },
-      }),
-      prisma.experience.findMany({
-        orderBy: [{ displayOrder: 'asc' }, { startDate: 'desc' }],
-        include: {
-          skills: {
-            include: {
-              skill: {
-                select: { name: true },
-              },
-            },
-          },
-        },
-      }),
-      prisma.education.findMany({
-        orderBy: [{ displayOrder: 'asc' }, { startDate: 'desc' }],
-      }),
-      prisma.cV.findFirst({
-        where: { isActive: true },
-        orderBy: { uploadedAt: 'desc' },
-        select: { fileName: true },
-      }),
-    ])
-
-  const contactEmail = profile?.email || CONTACT_FALLBACK_EMAIL
-
-  const skillsByCategory = new Map<string, string[]>()
-  for (const s of skills) {
-    const label = s.level !== null ? `${s.name} (${s.level}%)` : s.name
-    const existing = skillsByCategory.get(s.category) ?? []
-    existing.push(label)
-    skillsByCategory.set(s.category, existing)
-  }
-
-  const skillLines =
-    skillsByCategory.size > 0
-      ? Array.from(skillsByCategory.entries())
-          .map(([cat, items]) => `- ${cat}: ${items.join(', ')}`)
-          .join('\n')
-      : '- Not yet listed.'
-
-  const projectLines =
-    projects.length > 0
-      ? projects
-          .map((p) => {
-            const tech = p.skills.map((ps) => ps.skill.name).join(', ')
-            const links = [
-              p.liveUrl ? `Live URL: ${p.liveUrl}` : null,
-              p.githubUrl ? `GitHub: ${p.githubUrl}` : null,
-            ]
-              .filter(Boolean)
-              .join(' | ')
-            return [
-              `- ${p.title} (${p.status}${p.featured ? ', Featured' : ''}) [/${p.slug}]`,
-              `  Description: ${p.description}`,
-              tech ? `  Tech Stack: ${tech}` : null,
-              links ? `  Links: ${links}` : null,
-            ]
-              .filter(Boolean)
-              .join('\n')
-          })
-          .join('\n')
-      : '- No public projects currently listed.'
-
-  const experienceLines =
-    experiences.length > 0
-      ? experiences
-          .map((exp) => {
-            const period = `${formatMonthYear(exp.startDate)} - ${
-              exp.isCurrent
-                ? 'Present'
-                : exp.endDate
-                  ? formatMonthYear(exp.endDate)
-                  : 'Present'
-            }`
-            const stack = exp.skills.map((es) => es.skill.name).join(', ')
-            return [
-              `- ${exp.position} at ${exp.company} (${period}${exp.location ? `, ${exp.location}` : ''})`,
-              `  Details: ${exp.description}`,
-              stack ? `  Technologies: ${stack}` : null,
-            ]
-              .filter(Boolean)
-              .join('\n')
-          })
-          .join('\n')
-      : '- No experience entries listed.'
-
-  const educationLines =
-    educations.length > 0
-      ? educations
-          .map((edu) => {
-            const period = `${formatMonthYear(edu.startDate)} - ${
-              edu.isCurrent
-                ? 'Present'
-                : edu.endDate
-                  ? formatMonthYear(edu.endDate)
-                  : 'Completed'
-            }`
-            return `- ${edu.degree} in ${edu.fieldOfStudy} at ${edu.institution} (${period})${
-              edu.description ? ` — ${edu.description}` : ''
-            }`
-          })
-          .join('\n')
-      : '- No education entries listed.'
-
-  const context = [
-    'PROFILE:',
-    `Name: ${profile?.fullName || 'Salem Zaafrou'}`,
-    `Headline: ${profile?.headline || 'Full-Stack Web Developer & Cybersecurity Enthusiast'}`,
-    `Location: ${profile?.location || 'Marrakech, Morocco'}`,
-    `Email: ${contactEmail}`,
-    profile?.phone ? `Phone: ${profile.phone}` : null,
-    profile?.githubUrl ? `GitHub: ${profile.githubUrl}` : null,
-    profile?.linkedinUrl ? `LinkedIn: ${profile.linkedinUrl}` : null,
-    `Bio: ${profile?.bio || 'Full-Stack Web Developer & Cybersecurity Enthusiast building secure, scalable web applications.'}`,
-    `Availability: Actively available for Full-Stack Developer & Cybersecurity roles and collaborations.`,
-    `Resume / CV: ${activeCv ? `Available for direct download on the portfolio (${activeCv.fileName})` : 'Contact directly via email or the Contact form.'}`,
-    '',
-    'TECHNICAL SKILLS:',
-    skillLines,
-    '',
-    'PROJECTS:',
-    projectLines,
-    '',
-    'EXPERIENCE:',
-    experienceLines,
-    '',
-    'EDUCATION:',
-    educationLines,
-  ]
-    .filter((line): line is string => line !== null)
-    .join('\n')
-
-  return {
-    context,
-    contactEmail,
-    expiresAt: Date.now() + CONTEXT_CACHE_TTL_MS,
-  }
-}
-
-async function getCachedPortfolioContext(): Promise<PortfolioContextCache> {
-  if (cachedPortfolio && Date.now() < cachedPortfolio.expiresAt) {
-    return cachedPortfolio
-  }
-
-  if (!pendingContextBuild) {
-    pendingContextBuild = buildPortfolioContextFromDb()
-      .then((result) => {
-        cachedPortfolio = result
-        return result
-      })
-      .finally(() => {
-        pendingContextBuild = null
-      })
-  }
-
-  return pendingContextBuild
 }
 
 function buildSystemInstruction(portfolioContext: string): string {
@@ -317,21 +129,40 @@ function getErrorMessageText(error: unknown): string {
   return String(error)
 }
 
-function isUpstreamRateOrOverloadError(error: unknown): boolean {
-  const status = getUpstreamStatus(error)
-  if (status === 429 || status === 503) return true
+function isTimeoutError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    (error.name === 'TimeoutError' || error.name === 'AbortError')
+  )
+}
 
-  return /429|503|RESOURCE_EXHAUSTED|UNAVAILABLE|quota|rate limit|overloaded|high demand/i.test(
+function isUpstreamUnavailableError(error: unknown): boolean {
+  if (isTimeoutError(error)) return true
+  const status = getUpstreamStatus(error)
+  if (status === 503) return true
+
+  return /503|UNAVAILABLE|overloaded|high demand|timed out/i.test(
+    getErrorMessageText(error)
+  )
+}
+
+function isUpstreamRateLimitError(error: unknown): boolean {
+  const status = getUpstreamStatus(error)
+  if (status === 429) return true
+
+  return /429|RESOURCE_EXHAUSTED|quota|rate limit/i.test(
     getErrorMessageText(error)
   )
 }
 
 function isFallbackEligibleError(error: unknown): boolean {
+  if (isTimeoutError(error)) return false
   const status = getUpstreamStatus(error)
   if (status === 404 || status === 429 || status === 503) return true
 
   return (
-    isUpstreamRateOrOverloadError(error) ||
+    isUpstreamRateLimitError(error) ||
+    isUpstreamUnavailableError(error) ||
     /404|NOT_FOUND|no longer available/i.test(getErrorMessageText(error))
   )
 }
@@ -353,6 +184,7 @@ async function generateReplyWithFallback(
           temperature: 0.4,
           maxOutputTokens: 700,
           thinkingConfig: { thinkingBudget: 0 },
+          abortSignal: AbortSignal.timeout(GEMINI_REQUEST_TIMEOUT_MS),
         },
       })
 
@@ -388,9 +220,27 @@ export async function POST(request: NextRequest) {
     )
   }
 
+  const contentLengthHeader = request.headers.get('content-length')
+  if (contentLengthHeader) {
+    const declaredLength = Number(contentLengthHeader)
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_CHAT_REQUEST_BYTES) {
+      return NextResponse.json(
+        { error: 'Request payload is too large.' },
+        { status: 413 }
+      )
+    }
+  }
+
   let rawBody: unknown
   try {
-    rawBody = await request.json()
+    const rawText = await request.text()
+    if (Buffer.byteLength(rawText, 'utf8') > MAX_CHAT_REQUEST_BYTES) {
+      return NextResponse.json(
+        { error: 'Request payload is too large.' },
+        { status: 413 }
+      )
+    }
+    rawBody = JSON.parse(rawText)
   } catch {
     return NextResponse.json(
       { error: 'Invalid JSON request body.' },
@@ -410,7 +260,7 @@ export async function POST(request: NextRequest) {
       {
         reply: `The AI assistant is temporarily unavailable right now. Please feel free to contact Salem directly at ${CONTACT_FALLBACK_EMAIL}.`,
       },
-      { status: 200 }
+      { status: 503 }
     )
   }
 
@@ -442,12 +292,19 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ reply }, { status: 200 })
   } catch (error) {
-    if (isUpstreamRateOrOverloadError(error)) {
-      const contactEmail =
-        cachedPortfolio?.contactEmail || CONTACT_FALLBACK_EMAIL
+    if (isUpstreamUnavailableError(error)) {
       return NextResponse.json(
         {
-          reply: `I'm currently handling high demand. Please try again in a few moments, or contact Salem directly at ${contactEmail}.`,
+          reply: `The AI assistant is temporarily unavailable or experiencing high demand. Please try again shortly, or contact Salem directly at ${getCachedFallbackEmail()}.`,
+        },
+        { status: 503 }
+      )
+    }
+
+    if (isUpstreamRateLimitError(error)) {
+      return NextResponse.json(
+        {
+          reply: `I'm currently handling high demand. Please try again in a few moments, or contact Salem directly at ${getCachedFallbackEmail()}.`,
         },
         { status: 429 }
       )

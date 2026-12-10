@@ -5,13 +5,24 @@ import bcrypt from 'bcryptjs'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
-import { createAdminSession, invalidateAdminSession } from '@/lib/auth'
+import {
+  createAdminSession,
+  invalidateAdminSession,
+  pruneExpiredAdminSessions,
+} from '@/lib/auth'
 import { logAdminAction } from '@/lib/audit'
 
 const LoginSchema = z.object({
-  email: z.string().trim().email('Invalid email format'),
-  password: z.string().min(1, 'Password is required'),
+  email: z.string().trim().email('Invalid email format').max(150, 'Email too long'),
+  password: z
+    .string()
+    .min(1, 'Password is required')
+    .max(128, 'Password exceeds maximum length'),
 })
+
+// Valid cost-12 hash used for constant-time timing protection when an account is absent/inactive
+const DUMMY_PASSWORD_HASH =
+  '$2b$12$f08S.YYnbFBm1QoD8mNAzehGN.tMZ5MClJHfIBWcSJeeY.EXh.ccW'
 
 interface RateLimitRecord {
   attempts: number
@@ -20,6 +31,22 @@ interface RateLimitRecord {
 
 // In-memory rate limiter: maximum 5 failed attempts per IP per 15 minutes
 const rateLimitMap = new Map<string, RateLimitRecord>()
+
+function pruneRateLimitMap(now: number): void {
+  if (rateLimitMap.size < 500) return
+
+  for (const [key, entry] of rateLimitMap.entries()) {
+    if (now > entry.lockedUntil) {
+      rateLimitMap.delete(key)
+    }
+  }
+
+  while (rateLimitMap.size >= 1000) {
+    const oldestKey = rateLimitMap.keys().next().value
+    if (oldestKey === undefined) break
+    rateLimitMap.delete(oldestKey)
+  }
+}
 
 function checkRateLimit(ip: string): { allowed: boolean; retryAfterMinutes?: number } {
   const now = Date.now()
@@ -44,6 +71,7 @@ function checkRateLimit(ip: string): { allowed: boolean; retryAfterMinutes?: num
 
 function recordFailedAttempt(ip: string): void {
   const now = Date.now()
+  pruneRateLimitMap(now)
   const lockoutWindow = 15 * 60 * 1000 // 15 minutes
   const record = rateLimitMap.get(ip)
 
@@ -109,6 +137,8 @@ export async function loginAction(
   })
 
   if (!admin || !admin.isActive) {
+    // Perform dummy bcrypt verification to eliminate email-enumeration timing side-channel
+    await bcrypt.compare(password, DUMMY_PASSWORD_HASH)
     recordFailedAttempt(clientIp)
     await logAdminAction({
       adminId: null,
@@ -138,8 +168,9 @@ export async function loginAction(
     }
   }
 
-  // 5. Success: clear rate limit, establish session, record audit
+  // 5. Success: clear rate limit, prune expired sessions, establish session, record audit
   clearRateLimit(clientIp)
+  await pruneExpiredAdminSessions()
   await createAdminSession(admin.id, clientIp, userAgent)
   await logAdminAction({
     adminId: admin.id,

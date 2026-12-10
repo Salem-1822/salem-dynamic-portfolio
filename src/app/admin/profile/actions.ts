@@ -6,6 +6,28 @@ import { prisma } from '@/lib/prisma'
 import { getCurrentAdmin } from '@/lib/auth'
 import { logAdminAction } from '@/lib/audit'
 import { getReadableErrorMessage } from '@/lib/errors'
+import { invalidatePortfolioContextCache } from '@/lib/portfolio-context'
+
+function optionalHttpUrlSchema(label: string) {
+  return z
+    .string()
+    .trim()
+    .refine(
+      (val) => {
+        if (!val) return true
+        if (val.startsWith('//')) return false
+        try {
+          const parsed = new URL(val)
+          return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+        } catch {
+          return false
+        }
+      },
+      { message: `Please provide a valid http(s) ${label}` }
+    )
+    .optional()
+    .or(z.literal(''))
+}
 
 const ProfileSchema = z.object({
   fullName: z.string().trim().min(1, 'Full name is required'),
@@ -14,24 +36,9 @@ const ProfileSchema = z.object({
   email: z.string().trim().email('Invalid email address'),
   phone: z.string().trim().optional(),
   location: z.string().trim().min(1, 'Location is required'),
-  githubUrl: z
-    .string()
-    .trim()
-    .url('Invalid GitHub URL')
-    .optional()
-    .or(z.literal('')),
-  linkedinUrl: z
-    .string()
-    .trim()
-    .url('Invalid LinkedIn URL')
-    .optional()
-    .or(z.literal('')),
-  avatarUrl: z
-    .string()
-    .trim()
-    .url('Invalid Avatar URL')
-    .optional()
-    .or(z.literal('')),
+  githubUrl: optionalHttpUrlSchema('GitHub URL'),
+  linkedinUrl: optionalHttpUrlSchema('LinkedIn URL'),
+  avatarUrl: optionalHttpUrlSchema('Avatar URL'),
 })
 
 export type ProfileActionResult = {
@@ -105,6 +112,7 @@ export async function updateProfileAction(
       entityId: profile.id,
     })
 
+    invalidatePortfolioContextCache()
     revalidatePath('/admin/profile')
     revalidatePath('/admin')
     revalidatePath('/')

@@ -1,10 +1,12 @@
 import crypto from 'node:crypto'
+import { cache } from 'react'
 import { cookies } from 'next/headers'
 import { prisma } from './prisma'
 import type { Admin } from '@prisma/client'
 
 export const SESSION_COOKIE_NAME = 'admin_session'
 export const SESSION_MAX_AGE_SECONDS = 24 * 60 * 60 // 24 hours
+const SESSION_TOKEN_HEX_REGEX = /^[0-9a-f]{64}$/i
 
 export type SafeAdmin = Omit<Admin, 'passwordHash' | 'twoFactorSecret'>
 
@@ -57,19 +59,17 @@ export async function createAdminSession(
 }
 
 /**
- * Retrieves the currently authenticated admin based on the incoming session cookie.
- * Returns null if the session is missing, expired, or if the admin account is inactive.
+ * Validates an incoming 64-character hex session token against PostgreSQL.
  */
-export async function getCurrentAdmin(): Promise<SafeAdmin | null> {
-  const cookieStore = await cookies()
-  const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME)
-
-  if (!sessionCookie?.value) {
+export async function validateSessionToken(
+  token: string | undefined | null
+): Promise<SafeAdmin | null> {
+  if (!token || !SESSION_TOKEN_HEX_REGEX.test(token)) {
     return null
   }
 
   try {
-    const tokenHash = hashToken(sessionCookie.value)
+    const tokenHash = hashToken(token)
 
     const session = await prisma.adminSession.findUnique({
       where: { tokenHash },
@@ -82,15 +82,15 @@ export async function getCurrentAdmin(): Promise<SafeAdmin | null> {
       return null
     }
 
-    // Check expiration
     if (session.expiresAt <= new Date()) {
-      await prisma.adminSession.delete({
-        where: { id: session.id },
-      }).catch(() => {})
+      await prisma.adminSession
+        .delete({
+          where: { id: session.id },
+        })
+        .catch(() => {})
       return null
     }
 
-    // Check admin status
     if (!session.admin || !session.admin.isActive) {
       return null
     }
@@ -108,6 +108,31 @@ export async function getCurrentAdmin(): Promise<SafeAdmin | null> {
     return null
   }
 }
+
+/**
+ * Deletes expired admin session records from PostgreSQL.
+ */
+export async function pruneExpiredAdminSessions(): Promise<void> {
+  try {
+    await prisma.adminSession.deleteMany({
+      where: {
+        expiresAt: { lte: new Date() },
+      },
+    })
+  } catch (error) {
+    console.error('[AUTH_PRUNE_ERROR] Failed to prune expired sessions:', error)
+  }
+}
+
+/**
+ * Retrieves the currently authenticated admin based on the incoming session cookie.
+ * Cached per server render request via React.cache to avoid redundant DB lookups.
+ */
+export const getCurrentAdmin = cache(async (): Promise<SafeAdmin | null> => {
+  const cookieStore = await cookies()
+  const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME)
+  return validateSessionToken(sessionCookie?.value)
+})
 
 /**
  * Destroys the current admin session in the database and wipes the session cookie.
