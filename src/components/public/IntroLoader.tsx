@@ -15,18 +15,25 @@ export default function IntroLoader({ children }: IntroLoaderProps) {
     const prefersReducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches
+    const alreadySeen = sessionStorage.getItem('sz-intro-seen') === '1'
+    const hasHashTarget = Boolean(window.location.hash)
 
-    const exitDelay = prefersReducedMotion ? 50 : 2100
-    const doneDelay = prefersReducedMotion ? 350 : 2600
+    if (prefersReducedMotion || alreadySeen || hasHashTarget) {
+      setIsExiting(true)
+      setIsRevealed(true)
+      setIsDone(true)
+      return
+    }
 
     const exitTimer = window.setTimeout(() => {
       setIsExiting(true)
       setIsRevealed(true)
-    }, exitDelay)
+      sessionStorage.setItem('sz-intro-seen', '1')
+    }, 1600)
 
     const doneTimer = window.setTimeout(() => {
       setIsDone(true)
-    }, doneDelay)
+    }, 2100)
 
     return () => {
       window.clearTimeout(exitTimer)
@@ -39,11 +46,10 @@ export default function IntroLoader({ children }: IntroLoaderProps) {
       {!isDone && (
         <div
           aria-hidden="true"
-          className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#FAFAFA] dark:bg-[#090D16] px-6 select-none transition-all duration-500 ease-out ${
-            isExiting
+          className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#F8FAFC] dark:bg-[#090D16] px-6 select-none transition-all duration-500 ease-out ${isExiting
               ? 'opacity-0 scale-95 pointer-events-none'
               : 'opacity-100 scale-100'
-          }`}
+            }`}
         >
           {/* Subtle architectural dot-grid & ambient radial bloom matching Light & Dark canvas */}
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:24px_24px] opacity-40 dark:opacity-50" />
@@ -138,6 +144,7 @@ export default function IntroLoader({ children }: IntroLoaderProps) {
       )}
 
       <div
+        inert={!isRevealed ? true : undefined}
         className={
           isRevealed
             ? 'opacity-100 transition-opacity duration-500 ease-out'

@@ -140,6 +140,14 @@ export default function AiChatWidget() {
     setInput('')
     inputRef.current?.focus()
   }
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
 
   return (
     <>
@@ -148,7 +156,7 @@ export default function AiChatWidget() {
         <div
           role="dialog"
           aria-label="Salem AI Portfolio Assistant"
-          className="fixed bottom-20 right-4 left-4 sm:left-auto sm:right-6 sm:w-[400px] z-40 flex flex-col max-h-[min(560px,calc(100vh-7rem))] rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden transition-colors duration-300"
+          className="fixed bottom-20 right-4 left-4 sm:left-auto sm:right-6 sm:w-[400px] z-50 flex flex-col max-h-[min(540px,calc(100dvh-6.5rem))] rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden transition-colors duration-300"
         >
           {/* Header */}
           <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/95">
@@ -197,18 +205,16 @@ export default function AiChatWidget() {
             {messages.map((msg) => (
               <div
                 key={msg.id}
-                className={`flex ${
-                  msg.role === 'user' ? 'justify-end' : 'justify-start'
-                }`}
+                className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'
+                  }`}
               >
                 <div
-                  className={`max-w-[86%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words ${
-                    msg.role === 'user'
+                  className={`max-w-[86%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words ${msg.role === 'user'
                       ? 'bg-blue-600 text-white rounded-br-sm shadow-xs'
                       : msg.isError
                         ? 'bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-500/30 text-amber-900 dark:text-amber-200 rounded-bl-sm'
                         : 'bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-bl-sm'
-                  }`}
+                    }`}
                 >
                   {msg.text}
                 </div>
