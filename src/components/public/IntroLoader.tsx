@@ -6,34 +6,46 @@ interface IntroLoaderProps {
   children: ReactNode
 }
 
+const INTRO_SESSION_KEY = 'sz-intro-seen'
+const INTRO_EXIT_MS = 750
+const INTRO_DONE_MS = 1050
+
 export default function IntroLoader({ children }: IntroLoaderProps) {
-  const [isExiting, setIsExiting] = useState(false)
-  const [isRevealed, setIsRevealed] = useState(false)
-  const [isDone, setIsDone] = useState(false)
+  const [phase, setPhase] = useState<'intro' | 'exiting' | 'done'>('intro')
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches
-    const alreadySeen = sessionStorage.getItem('sz-intro-seen') === '1'
+
+    let alreadySeen = false
+    try {
+      alreadySeen = window.sessionStorage.getItem(INTRO_SESSION_KEY) === '1'
+    } catch {
+      alreadySeen = false
+    }
+
     const hasHashTarget = Boolean(window.location.hash)
 
     if (prefersReducedMotion || alreadySeen || hasHashTarget) {
-      setIsExiting(true)
-      setIsRevealed(true)
-      setIsDone(true)
-      return
+      const rafId = window.requestAnimationFrame(() => {
+        setPhase('done')
+      })
+      return () => window.cancelAnimationFrame(rafId)
     }
 
     const exitTimer = window.setTimeout(() => {
-      setIsExiting(true)
-      setIsRevealed(true)
-      sessionStorage.setItem('sz-intro-seen', '1')
-    }, 1600)
+      setPhase('exiting')
+      try {
+        window.sessionStorage.setItem(INTRO_SESSION_KEY, '1')
+      } catch {
+        // Ignore storage write errors in restricted browsing modes
+      }
+    }, INTRO_EXIT_MS)
 
     const doneTimer = window.setTimeout(() => {
-      setIsDone(true)
-    }, 2100)
+      setPhase('done')
+    }, INTRO_DONE_MS)
 
     return () => {
       window.clearTimeout(exitTimer)
@@ -41,19 +53,19 @@ export default function IntroLoader({ children }: IntroLoaderProps) {
     }
   }, [])
 
+  const isExiting = phase === 'exiting'
+
   return (
     <>
-      {!isDone && (
+      {phase !== 'done' && (
         <div
           aria-hidden="true"
-          className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#F8FAFC] dark:bg-[#090D16] px-6 select-none transition-all duration-500 ease-out ${isExiting
-              ? 'opacity-0 scale-95 pointer-events-none'
-              : 'opacity-100 scale-100'
-            }`}
+          className={`fixed inset-0 z-[9999] pointer-events-none flex flex-col items-center justify-center bg-[#F8FAFC]/82 dark:bg-[#090D16]/82 backdrop-blur-md px-6 select-none transition-all duration-300 ease-out ${
+            isExiting ? 'opacity-0 scale-[0.98]' : 'opacity-100 scale-100'
+          }`}
         >
-          {/* Subtle architectural dot-grid & ambient radial bloom matching Light & Dark canvas */}
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:24px_24px] opacity-40 dark:opacity-50" />
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_50%_45%,rgba(37,99,235,0.10),rgba(99,102,241,0.06),transparent_70%)] dark:bg-[radial-gradient(ellipse_55%_45%_at_50%_45%,rgba(59,130,246,0.16),rgba(99,102,241,0.10),transparent_70%)]" />
+          {/* Ambient radial glow matching Light & Midnight Slate palette */}
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_50%_45%,rgba(37,99,235,0.12),rgba(99,102,241,0.06),transparent_70%)] dark:bg-[radial-gradient(ellipse_55%_45%_at_50%_45%,rgba(59,130,246,0.18),rgba(99,102,241,0.10),transparent_70%)]" />
 
           <div className="relative flex flex-col items-center text-center">
             {/* Soft radial glow behind the SVG emblem */}
@@ -143,16 +155,7 @@ export default function IntroLoader({ children }: IntroLoaderProps) {
         </div>
       )}
 
-      <div
-        inert={!isRevealed ? true : undefined}
-        className={
-          isRevealed
-            ? 'opacity-100 transition-opacity duration-500 ease-out'
-            : 'opacity-0 pointer-events-none h-screen overflow-hidden'
-        }
-      >
-        {children}
-      </div>
+      <div className="opacity-100">{children}</div>
     </>
   )
 }

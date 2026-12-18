@@ -1,8 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { motion, type MotionValue } from 'framer-motion'
 import Tilt3DCard from './Tilt3DCard'
+
+const CUTOUT_PORTRAIT_SRC = '/images/salem-cutout.png'
 
 interface PortraitCutoutProps {
   alt: string
@@ -11,6 +14,10 @@ interface PortraitCutoutProps {
   showBadge?: boolean
   badgeOpacity?: MotionValue<number>
   idleFloat?: boolean
+  priority?: boolean
+  loading?: 'eager' | 'lazy'
+  fetchPriority?: 'high' | 'low' | 'auto'
+  sizes?: string
   className?: string
 }
 
@@ -21,9 +28,13 @@ export default function PortraitCutout({
   showBadge = true,
   badgeOpacity,
   idleFloat = true,
+  priority = false,
+  loading,
+  fetchPriority,
+  sizes = '(min-width: 1024px) 350px, (min-width: 640px) 300px, 260px',
   className = '',
 }: PortraitCutoutProps) {
-  const [src, setSrc] = useState('/images/salem-cutout.png')
+  const [src, setSrc] = useState(CUTOUT_PORTRAIT_SRC)
 
   const handleImageError = () => {
     const fallback = fallbackSrc || 'https://github.com/Salem-1822.png'
@@ -78,13 +89,19 @@ export default function PortraitCutout({
             }}
             className="relative w-full h-full overflow-visible flex items-end justify-center"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src={src}
               alt={alt}
+              fill
+              sizes={sizes}
+              // Next.js 16 replacement for deprecated priority prop
+              preload={priority}
+              loading={priority ? undefined : loading}
+              fetchPriority={fetchPriority}
+              unoptimized={src !== CUTOUT_PORTRAIT_SRC}
               onError={handleImageError}
               draggable={false}
-              className="w-full h-full object-contain object-bottom drop-shadow-[0_18px_28px_rgba(15,23,42,0.16)] select-none"
+              className="object-contain object-bottom drop-shadow-[0_18px_28px_rgba(15,23,42,0.16)] select-none"
             />
           </div>
 

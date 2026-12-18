@@ -158,6 +158,9 @@ export default function HeroSection({
               fallbackSrc={profile?.avatarUrl}
               maxTilt={8}
               showBadge
+              loading="eager"
+              fetchPriority="high"
+              sizes="(min-width: 1024px) 350px, (min-width: 640px) 300px, 260px"
               className="w-[260px] h-[320px] sm:w-[300px] sm:h-[370px]"
             />
           </div>

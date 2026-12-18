@@ -142,6 +142,8 @@ export default function HeroSkillsStage({
         showBadge
         badgeOpacity={heroBadgeOpacity}
         idleFloat
+        priority
+        sizes="(min-width: 1024px) 350px, (min-width: 640px) 300px, 260px"
         className="w-full h-full"
       />
     </motion.div>

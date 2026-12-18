@@ -109,41 +109,41 @@ body {
 .animate-sz-hex-draw {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
-  animation: sz-stroke-draw 0.85s cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation: sz-stroke-draw 0.42s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
 .animate-sz-glow {
-  animation: sz-glow-in 0.75s ease-out 0.1s both;
+  animation: sz-glow-in 0.45s ease-out 0.04s both;
 }
 
 .animate-sz-monogram-group {
   transform-origin: 60px 60px;
-  animation: sz-monogram-settle 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+  animation: sz-monogram-settle 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
 }
 
 .animate-sz-s-draw {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
-  animation: sz-stroke-draw 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.5s both;
+  animation: sz-stroke-draw 0.26s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both;
 }
 
 .animate-sz-z-draw {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
-  animation: sz-stroke-draw 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.68s both;
+  animation: sz-stroke-draw 0.26s cubic-bezier(0.65, 0, 0.35, 1) 0.3s both;
 }
 
 .animate-sz-write-name {
-  animation: sz-write-reveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.95s both;
+  animation: sz-write-reveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
 }
 
 .animate-sz-underline {
   transform-origin: left center;
-  animation: sz-underline-sweep 0.52s cubic-bezier(0.22, 1, 0.36, 1) 1.2s both;
+  animation: sz-underline-sweep 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
 }
 
 .animate-sz-write-role {
-  animation: sz-write-reveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.32s both;
+  animation: sz-write-reveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.56s both;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -423,6 +423,7 @@ export default function SkillsMatrix({
                   fallbackSrc={portraitFallbackSrc}
                   maxTilt={5}
                   showBadge={false}
+                  sizes="220px"
                   className="w-[220px] h-[270px]"
                 />
 
