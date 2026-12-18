@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { GoogleGenAI, type Content } from '@google/genai'
+import {
+  GoogleGenAI,
+  ThinkingLevel,
+  type Content,
+  type ThinkingConfig,
+} from '@google/genai'
 import { z } from 'zod'
 import {
   CONTACT_FALLBACK_EMAIL,
@@ -11,10 +16,25 @@ const CHAT_RATE_WINDOW_MS = 10 * 60 * 1000 // 10 minutes
 const CHAT_RATE_MAX_REQUESTS = 15
 const MAX_CHAT_REQUEST_BYTES = 16 * 1024 // 16 KB
 const GEMINI_REQUEST_TIMEOUT_MS = 15_000
-const GEMINI_MODEL_CANDIDATES = [
-  'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-] as const
+interface GeminiModelCandidate {
+  model: string
+  thinkingConfig: ThinkingConfig
+}
+
+const GEMINI_MODEL_CANDIDATES: readonly GeminiModelCandidate[] = [
+  {
+    model: 'gemini-3.5-flash-lite',
+    thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+  },
+  {
+    model: 'gemini-3.1-flash-lite',
+    thinkingConfig: { thinkingBudget: 0 },
+  },
+  {
+    model: 'gemini-3.8-flash',
+    thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+  },
+]
 
 interface RateBucket {
   count: number
@@ -174,7 +194,7 @@ async function generateReplyWithFallback(
 ): Promise<string | null> {
   let lastError: unknown = null
 
-  for (const model of GEMINI_MODEL_CANDIDATES) {
+  for (const { model, thinkingConfig } of GEMINI_MODEL_CANDIDATES) {
     try {
       const response = await ai.models.generateContent({
         model,
@@ -183,7 +203,7 @@ async function generateReplyWithFallback(
           systemInstruction,
           temperature: 0.4,
           maxOutputTokens: 700,
-          thinkingConfig: { thinkingBudget: 0 },
+          thinkingConfig,
           abortSignal: AbortSignal.timeout(GEMINI_REQUEST_TIMEOUT_MS),
         },
       })
