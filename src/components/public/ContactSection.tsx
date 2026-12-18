@@ -252,9 +252,6 @@ export default function ContactSection({
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
-                <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                  Protected by server-side validation &amp; rate limiting.
-                </p>
 
                 <button
                   type="submit"
