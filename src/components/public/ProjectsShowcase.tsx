@@ -1,7 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { ExternalLink, Eye, Layers, Star, Terminal } from 'lucide-react'
+import { optimizeCloudinaryImageUrl } from '@/lib/cloudinary-url'
 import ProjectDetailsModal, {
   formatProjectStatusLabel,
   type PublicProjectWithSkills,
@@ -119,11 +121,14 @@ export default function ProjectsShowcase({ projects }: ProjectsShowcaseProps) {
                     >
                       <div className="absolute inset-0 rounded-t-[15px] overflow-hidden flex items-center justify-center">
                         {project.imageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={project.imageUrl}
+                          <Image
+                            src={optimizeCloudinaryImageUrl(project.imageUrl, 800)}
                             alt={project.title}
-                            className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+                            fill
+                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 560px"
+                            loading="lazy"
+                            unoptimized
+                            className="object-cover group-hover:scale-[1.02] transition-transform duration-500"
                           />
                         ) : (
                           <div className="flex flex-col items-center gap-2 text-slate-500 dark:text-slate-400 px-6 text-center">

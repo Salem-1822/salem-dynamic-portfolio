@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
+import Image from 'next/image'
 import type { Project, ProjectSkill, Skill } from '@prisma/client'
 import { AnimatePresence, motion } from 'framer-motion'
+import { optimizeCloudinaryImageUrl } from '@/lib/cloudinary-url'
 import {
   Calendar,
   ExternalLink,
@@ -115,11 +117,14 @@ export default function ProjectDetailsModal({
             {/* Header Media */}
             <div className="relative w-full h-56 sm:h-72 shrink-0 border-b border-slate-200/80 dark:border-slate-800 bg-gradient-to-br from-slate-100 to-slate-200/70 dark:from-slate-900 dark:to-slate-800 overflow-hidden flex items-center justify-center">
               {project.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={project.imageUrl}
+                <Image
+                  src={optimizeCloudinaryImageUrl(project.imageUrl, 800)}
                   alt={project.title}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 768px"
+                  loading="lazy"
+                  unoptimized
+                  className="object-cover"
                 />
               ) : (
                 <div className="flex flex-col items-center gap-3 text-slate-500 dark:text-slate-400 px-6 text-center">

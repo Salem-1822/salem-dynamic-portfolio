@@ -160,7 +160,7 @@ export default function HeroSection({
               showBadge
               loading="eager"
               fetchPriority="high"
-              sizes="(min-width: 1024px) 350px, (min-width: 640px) 300px, 260px"
+              sizes="(max-width: 768px) 80vw, 455px"
               className="w-[260px] h-[320px] sm:w-[300px] sm:h-[370px]"
             />
           </div>

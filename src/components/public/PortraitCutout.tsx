@@ -5,7 +5,9 @@ import Image from 'next/image'
 import { motion, type MotionValue } from 'framer-motion'
 import Tilt3DCard from './Tilt3DCard'
 
-const CUTOUT_PORTRAIT_SRC = '/images/salem-cutout.png'
+const CUTOUT_PORTRAIT_SRC = '/images/salem-cutout.webp'
+const CUTOUT_INTRINSIC_WIDTH = 900
+const CUTOUT_INTRINSIC_HEIGHT = 825
 
 interface PortraitCutoutProps {
   alt: string
@@ -31,7 +33,7 @@ export default function PortraitCutout({
   priority = false,
   loading,
   fetchPriority,
-  sizes = '(min-width: 1024px) 350px, (min-width: 640px) 300px, 260px',
+  sizes = '(max-width: 768px) 80vw, 455px',
   className = '',
 }: PortraitCutoutProps) {
   const [src, setSrc] = useState(CUTOUT_PORTRAIT_SRC)
@@ -92,16 +94,17 @@ export default function PortraitCutout({
             <Image
               src={src}
               alt={alt}
-              fill
+              width={CUTOUT_INTRINSIC_WIDTH}
+              height={CUTOUT_INTRINSIC_HEIGHT}
               sizes={sizes}
-              // Next.js 16 replacement for deprecated priority prop
+              // Next.js 16 preload replacement for deprecated priority prop
               preload={priority}
               loading={priority ? undefined : loading}
               fetchPriority={fetchPriority}
               unoptimized={src !== CUTOUT_PORTRAIT_SRC}
               onError={handleImageError}
               draggable={false}
-              className="object-contain object-bottom drop-shadow-[0_18px_28px_rgba(15,23,42,0.16)] select-none"
+              className="w-full h-full object-contain object-bottom drop-shadow-[0_18px_28px_rgba(15,23,42,0.16)] select-none"
             />
           </div>
 
