@@ -106,6 +106,50 @@ body {
   }
 }
 
+@keyframes about-wave-drift-a {
+  0% {
+    transform: translate3d(-2%, 0, 0) scaleY(1);
+  }
+  100% {
+    transform: translate3d(2%, -8px, 0) scaleY(1.04);
+  }
+}
+
+@keyframes about-wave-drift-b {
+  0% {
+    transform: translate3d(2.5%, 4px, 0) scaleY(1.03);
+  }
+  100% {
+    transform: translate3d(-2.5%, -6px, 0) scaleY(0.97);
+  }
+}
+
+@keyframes about-mesh-drift {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(-1%, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(1.5%, -10px, 0) scale(1.06);
+  }
+}
+
+.animate-about-wave-a {
+  animation: about-wave-drift-a 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-about-wave-b {
+  animation: about-wave-drift-b 18s ease-in-out infinite alternate-reverse;
+  will-change: transform;
+}
+
+.animate-about-mesh {
+  animation: about-mesh-drift 16s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
 .animate-sz-hex-draw {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
@@ -147,6 +191,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-about-wave-a,
+  .animate-about-wave-b,
+  .animate-about-mesh,
   .animate-sz-hex-draw,
   .animate-sz-glow,
   .animate-sz-monogram-group,

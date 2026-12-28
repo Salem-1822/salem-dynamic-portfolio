@@ -29,18 +29,102 @@ export default function HeroSection({
   return (
     <section
       id="about"
-      className="relative z-20 scroll-mt-20 bg-transparent transition-colors duration-300"
+      className="relative z-20 scroll-mt-20 overflow-hidden bg-transparent transition-colors duration-300"
     >
-      {/* Ambient architectural lighting (clipped cleanly without trapping flying 3D portrait) */}
+      {/* Ambient architectural mesh & subtle SVG wave background (strictly clipped inside #about) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden"
       >
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_65%_55%_at_76%_24%,rgba(59,130,246,0.10),rgba(99,102,241,0.06)_42%,rgba(6,182,212,0.03)_62%,transparent_76%)] dark:bg-[radial-gradient(ellipse_65%_55%_at_76%_24%,rgba(59,130,246,0.16),rgba(99,102,241,0.10)_42%,transparent_76%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_45%_40%_at_18%_75%,rgba(59,130,246,0.05),transparent_70%)] dark:bg-[radial-gradient(ellipse_45%_40%_at_18%_75%,rgba(59,130,246,0.08),transparent_70%)]" />
+        <div className="animate-about-mesh absolute inset-0 bg-[radial-gradient(ellipse_48%_44%_at_18%_75%,rgba(59,130,246,0.07),rgba(99,102,241,0.04)_45%,transparent_72%)] dark:bg-[radial-gradient(ellipse_50%_46%_at_20%_74%,rgba(37,99,235,0.14),rgba(6,182,212,0.06)_48%,transparent_74%)]" />
+
+        {/* Layered ambient SVG waves */}
+        <svg
+          viewBox="0 0 1440 320"
+          preserveAspectRatio="none"
+          className="animate-about-wave-a absolute -bottom-8 -left-[10%] w-[120%] h-[220px] sm:h-[260px] opacity-80 dark:opacity-100"
+          fill="none"
+        >
+          <defs>
+            <linearGradient id="aboutWaveFillA" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.06" />
+              <stop offset="50%" stopColor="#6366f1" stopOpacity="0.05" />
+              <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.04" />
+            </linearGradient>
+            <linearGradient id="aboutWaveStrokeA" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.0" />
+              <stop offset="28%" stopColor="#3b82f6" stopOpacity="0.22" />
+              <stop offset="68%" stopColor="#6366f1" stopOpacity="0.20" />
+              <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0,192 C240,128 460,248 740,184 C1020,120 1220,214 1440,152 L1440,320 L0,320 Z"
+            fill="url(#aboutWaveFillA)"
+          />
+          <path
+            d="M0,192 C240,128 460,248 740,184 C1020,120 1220,214 1440,152"
+            stroke="url(#aboutWaveStrokeA)"
+            strokeWidth="1.25"
+          />
+        </svg>
+
+        <svg
+          viewBox="0 0 1440 320"
+          preserveAspectRatio="none"
+          className="animate-about-wave-b absolute -bottom-10 -left-[12%] w-[124%] h-[200px] sm:h-[240px] opacity-75 dark:opacity-100"
+          fill="none"
+        >
+          <defs>
+            <linearGradient id="aboutWaveFillB" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#6366f1" stopOpacity="0.04" />
+              <stop offset="50%" stopColor="#3b82f6" stopOpacity="0.055" />
+              <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.03" />
+            </linearGradient>
+            <linearGradient id="aboutWaveStrokeB" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#6366f1" stopOpacity="0.0" />
+              <stop offset="35%" stopColor="#6366f1" stopOpacity="0.20" />
+              <stop offset="72%" stopColor="#06b6d4" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0,224 C290,264 510,144 790,196 C1070,248 1260,152 1440,196 L1440,320 L0,320 Z"
+            fill="url(#aboutWaveFillB)"
+          />
+          <path
+            d="M0,224 C290,264 510,144 790,196 C1070,248 1260,152 1440,196"
+            stroke="url(#aboutWaveStrokeB)"
+            strokeWidth="1.2"
+          />
+        </svg>
+
+        <svg
+          viewBox="0 0 1440 320"
+          preserveAspectRatio="none"
+          className="animate-about-wave-a absolute -bottom-4 -left-[8%] w-[116%] h-[160px] sm:h-[190px] opacity-60 dark:opacity-90"
+          style={{ animationDuration: '24s', animationDirection: 'alternate-reverse' }}
+          fill="none"
+        >
+          <defs>
+            <linearGradient id="aboutWaveStrokeC" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.0" />
+              <stop offset="40%" stopColor="#06b6d4" stopOpacity="0.18" />
+              <stop offset="75%" stopColor="#3b82f6" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="#6366f1" stopOpacity="0.0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0,256 C220,210 490,282 760,236 C1030,190 1240,258 1440,220"
+            stroke="url(#aboutWaveStrokeC)"
+            strokeWidth="1"
+            strokeDasharray="6 8"
+          />
+        </svg>
       </div>
 
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-20">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-20">
         <div className="flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-10 lg:gap-12">
           <div className="max-w-2xl space-y-6">
             {/* Location & Availability Pill */}
