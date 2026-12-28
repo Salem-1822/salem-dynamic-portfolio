@@ -1,17 +1,13 @@
 'use client'
 
-import type { RefObject } from 'react'
 import type { Skill, SkillCategory } from '@prisma/client'
-import { motion, type MotionValue } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { Database, Layers, Server, Shield, Sparkles, Wrench } from 'lucide-react'
 import PortraitCutout from './PortraitCutout'
 import Tilt3DCard from './Tilt3DCard'
 
 interface SkillsMatrixProps {
   skills: Skill[]
-  skillsAnchorRef?: RefObject<HTMLDivElement | null>
-  pedestalOpacity?: MotionValue<number>
-  pedestalScale?: MotionValue<number>
   portraitAlt?: string
   portraitFallbackSrc?: string | null
 }
@@ -189,9 +185,6 @@ function OrbitalSkillNode({
 
 export default function SkillsMatrix({
   skills,
-  skillsAnchorRef,
-  pedestalOpacity,
-  pedestalScale,
   portraitAlt = 'Salem Zaafrou',
   portraitFallbackSrc,
 }: SkillsMatrixProps) {
@@ -208,9 +201,35 @@ export default function SkillsMatrix({
   return (
     <section
       id="skills"
-      className="relative z-10 scroll-mt-20 py-20 sm:py-24 bg-white/45 dark:bg-slate-900/20 overflow-x-clip transition-colors duration-300"
+      className="relative z-10 scroll-mt-20 py-20 sm:py-24 bg-white/45 dark:bg-slate-900/20 overflow-hidden transition-colors duration-300"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      {/* Subtle architectural "SZ" typographic watermark strictly inside #skills */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
+      >
+        <svg
+          viewBox="0 0 600 320"
+          className="w-[82%] max-w-[920px] h-auto"
+          fill="none"
+        >
+          <text
+            x="50%"
+            y="52%"
+            dominantBaseline="central"
+            textAnchor="middle"
+            fontSize="270"
+            fontWeight="800"
+            letterSpacing="-14"
+            strokeWidth="1.5"
+            className="font-sans fill-slate-900/[0.025] stroke-slate-400/25 dark:fill-slate-100/[0.025] dark:stroke-slate-600/30"
+          >
+            SZ
+          </text>
+        </svg>
+      </div>
+
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2">
             <p className="text-xs font-mono font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400">
@@ -341,20 +360,23 @@ export default function SkillsMatrix({
                 ))}
               </div>
 
-              {/* Center Focal Portrait Pedestal (Vertically Balanced) */}
+              {/* Center Focal Portrait Pedestal (Stationary & Vertically Balanced) */}
               <div className="col-span-4 flex items-center justify-center">
-                <div
-                  ref={skillsAnchorRef}
-                  className="relative w-[300px] h-[365px] flex flex-col items-center justify-end"
-                >
-                  {/* Glowing 3D Pedestal Ring unveiled as Portrait lands */}
-                  <motion.div
+                <div className="relative w-[300px] flex flex-col items-center justify-center">
+                  <PortraitCutout
+                    alt={portraitAlt}
+                    fallbackSrc={portraitFallbackSrc}
+                    maxTilt={6}
+                    showBadge={false}
+                    idleFloat
+                    sizes="295px"
+                    className="w-[295px] h-[360px]"
+                  />
+
+                  {/* Glowing 3D Pedestal Ring */}
+                  <div
                     aria-hidden="true"
-                    style={{
-                      opacity: pedestalOpacity ?? 1,
-                      scale: pedestalScale ?? 1,
-                    }}
-                    className="pointer-events-none relative mb-1 flex flex-col items-center"
+                    className="pointer-events-none relative -mt-2 flex flex-col items-center"
                   >
                     <div className="w-64 h-14 -mb-8 rounded-[100%] bg-blue-500/15 dark:bg-blue-500/25 blur-xl" />
                     <div className="w-56 h-10 rounded-[100%] border border-blue-200/90 dark:border-blue-500/30 bg-gradient-to-b from-blue-50/85 to-white/95 dark:from-blue-950/60 dark:to-slate-900/95 shadow-[0_8px_28px_rgba(37,99,235,0.14)] dark:shadow-[0_8px_28px_rgba(37,99,235,0.22)] flex items-center justify-center">
@@ -362,7 +384,7 @@ export default function SkillsMatrix({
                         Core Stack
                       </span>
                     </div>
-                  </motion.div>
+                  </div>
                 </div>
               </div>
 

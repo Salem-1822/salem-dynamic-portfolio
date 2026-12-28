@@ -1,6 +1,5 @@
 'use client'
 
-import type { ReactNode, RefObject } from 'react'
 import type { Profile } from '@prisma/client'
 import { ArrowDownRight, Download, ExternalLink, Mail, MapPin } from 'lucide-react'
 import { GitHubIcon, LinkedInIcon } from './SocialIcons'
@@ -12,15 +11,11 @@ interface HeroSectionProps {
     fileName: string
     fileUrl: string
   } | null
-  heroAnchorRef?: RefObject<HTMLDivElement | null>
-  desktopPortrait?: ReactNode
 }
 
 export default function HeroSection({
   profile,
   activeCv,
-  heroAnchorRef,
-  desktopPortrait,
 }: HeroSectionProps) {
   const fullName = profile?.fullName || 'Salem Zaafrou'
   const headline =
@@ -165,12 +160,9 @@ export default function HeroSection({
             />
           </div>
 
-          {/* Desktop 3D Scroll-Stage Portrait Origin Anchor (lg+) */}
-          <div
-            ref={heroAnchorRef}
-            className="hidden lg:flex relative z-30 shrink-0 w-[350px] h-[430px] items-center justify-center"
-          >
-            {/* Stationary architectural glass halo & gradient ring staging the 3D Hero cutout */}
+          {/* Desktop Stationary 3D Cutout Portrait (lg+) */}
+          <div className="hidden lg:flex relative z-30 shrink-0 w-[350px] h-[430px] items-center justify-center">
+            {/* Stationary architectural glass halo & gradient ring staging the Hero cutout */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 flex items-center justify-center"
@@ -180,7 +172,18 @@ export default function HeroSection({
               <div className="absolute w-[380px] h-[380px] rounded-full border border-dashed border-slate-300/65 dark:border-slate-700/55" />
             </div>
 
-            {desktopPortrait}
+            <div className="relative z-30 w-[350px] h-[430px]">
+              <PortraitCutout
+                alt={fullName}
+                fallbackSrc={profile?.avatarUrl}
+                maxTilt={8}
+                showBadge
+                idleFloat
+                priority
+                sizes="(max-width: 768px) 80vw, 455px"
+                className="w-full h-full"
+              />
+            </div>
           </div>
         </div>
       </div>
