@@ -32,19 +32,17 @@ export default function Navbar({ fullName, activeCv }: NavbarProps) {
         {/* Brand Logo */}
         <a
           href="#about"
-          className="inline-flex items-center gap-2.5 group shrink-0"
+          aria-label={`${fullName} — Home`}
+          className="inline-flex items-center justify-center group shrink-0 rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#090D16]"
         >
           <Image
             src="/images/sz-logo.png"
-            alt={`${fullName} logo`}
-            width={32}
-            height={32}
+            alt={fullName}
+            width={36}
+            height={36}
             preload
-            className="h-8 w-8 rounded-[10px] object-contain shrink-0 transition-transform duration-200 group-hover:scale-[1.03]"
+            className="h-9 w-9 rounded-[10px] object-contain shrink-0 transition-transform duration-200 group-hover:scale-[1.04]"
           />
-          <span className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-            {fullName}
-          </span>
         </a>
 
         {/* Desktop Nav */}
