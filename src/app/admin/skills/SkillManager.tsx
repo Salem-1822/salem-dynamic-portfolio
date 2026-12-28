@@ -19,6 +19,7 @@ const CATEGORIES: SkillCategory[] = [
   'DATABASE',
   'DEVOPS_TOOLS',
   'SECURITY',
+  'AI_TOOLS',
 ]
 
 function categoryLabel(cat: SkillCategory): string {
@@ -33,6 +34,8 @@ function categoryLabel(cat: SkillCategory): string {
       return 'DevOps & Tools'
     case 'SECURITY':
       return 'Security'
+    case 'AI_TOOLS':
+      return 'AI & Tools'
   }
 }
 

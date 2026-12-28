@@ -16,6 +16,7 @@ enum SkillCategory {
   DATABASE
   DEVOPS_TOOLS
   SECURITY
+  AI_TOOLS
 }
 
 enum ProjectStatus {
