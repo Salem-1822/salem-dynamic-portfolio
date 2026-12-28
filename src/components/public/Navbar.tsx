@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { Download, Menu, Moon, Sun, X } from 'lucide-react'
 import { useTheme } from './ThemeProvider'
 
@@ -25,24 +26,22 @@ export default function Navbar({ fullName, activeCv }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const { theme, toggleTheme } = useTheme()
 
-  const initials = fullName
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('')
-
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#090D16]/85 backdrop-blur-md transition-colors duration-300">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        {/* Brand Monogram */}
+        {/* Brand Logo */}
         <a
           href="#about"
           className="inline-flex items-center gap-2.5 group shrink-0"
         >
-          <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-mono text-xs font-bold flex items-center justify-center tracking-tight shadow-xs group-hover:from-blue-700 group-hover:to-indigo-700 transition-all">
-            {initials || 'SZ'}
-          </span>
+          <Image
+            src="/images/sz-logo.png"
+            alt={`${fullName} logo`}
+            width={32}
+            height={32}
+            preload
+            className="h-8 w-8 rounded-[10px] object-contain shrink-0 transition-transform duration-200 group-hover:scale-[1.03]"
+          />
           <span className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
             {fullName}
           </span>
