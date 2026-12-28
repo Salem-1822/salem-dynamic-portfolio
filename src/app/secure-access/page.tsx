@@ -1,7 +1,10 @@
 import { Suspense } from 'react'
+import Image from 'next/image'
 import { redirect } from 'next/navigation'
+import { ShieldCheck } from 'lucide-react'
 import { getCurrentAdmin } from '@/lib/auth'
 import LoginForm from './LoginForm'
+import SecureAccessShell from './SecureAccessShell'
 
 export const metadata = {
   title: 'Authentication Gateway',
@@ -18,36 +21,35 @@ async function SecureAccessContent() {
   }
 
   return (
-    <div className="w-full max-w-sm border border-neutral-800/80 bg-neutral-950/90 rounded-lg p-8 shadow-2xl backdrop-blur-sm">
-      <div className="mb-6 text-center">
-        <div className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-neutral-800 bg-neutral-900 mb-3 text-neutral-400">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-5 w-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.5}
-              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-            />
-          </svg>
-        </div>
-        <h1 className="text-sm font-mono font-medium tracking-wider text-neutral-200 uppercase">
+    <div className="glass-surface w-full max-w-md rounded-2xl p-7 sm:p-9">
+      <div className="mb-7 text-center flex flex-col items-center">
+        <Image
+          src="/images/sz-logo.png"
+          alt="Salem Zaafrou"
+          width={44}
+          height={44}
+          preload
+          className="h-11 w-11 rounded-[12px] object-contain mb-4 shadow-sm"
+        />
+
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-blue-200 dark:border-blue-500/30 bg-blue-50/90 dark:bg-blue-950/60 text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-blue-700 dark:text-blue-300 mb-3">
+          <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
           Restricted Entry
+        </span>
+
+        <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          Authentication Gateway
         </h1>
-        <p className="text-xs font-mono text-neutral-500 mt-1">
-          Access attempts are logged and monitored.
+        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
+          Sign in to continue. Access attempts are logged and monitored.
         </p>
       </div>
 
       <LoginForm />
 
-      <div className="mt-8 pt-4 border-t border-neutral-900 text-center">
-        <p className="text-[10px] font-mono text-neutral-600 uppercase tracking-widest">
+      <div className="mt-7 pt-4 border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center gap-2 text-slate-500 dark:text-slate-400">
+        <ShieldCheck className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+        <p className="text-[10px] font-mono uppercase tracking-[0.2em]">
           Cryptographic Integrity Active
         </p>
       </div>
@@ -57,16 +59,18 @@ async function SecureAccessContent() {
 
 export default function SecureAccessPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-black text-white px-4 selection:bg-neutral-800 selection:text-white">
+    <SecureAccessShell>
       <Suspense
         fallback={
-          <div className="p-8 font-mono text-xs text-neutral-500 border border-neutral-800/60 rounded bg-neutral-950">
-            Initializing secure perimeter...
+          <div className="glass-surface w-full max-w-md rounded-2xl p-8 text-center">
+            <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
+              Initializing secure perimeter...
+            </p>
           </div>
         }
       >
         <SecureAccessContent />
       </Suspense>
-    </div>
+    </SecureAccessShell>
   )
 }
