@@ -41,7 +41,7 @@ export default function MessagesAdminPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-sm text-zinc-500">Loading message inbox...</div>
+        <div className="p-8 text-sm text-slate-500">Loading message inbox...</div>
       }
     >
       <MessagesLoader />

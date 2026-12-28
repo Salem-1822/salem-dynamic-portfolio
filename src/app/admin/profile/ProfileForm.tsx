@@ -42,7 +42,7 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
       <div
         className={`${ui.card} p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4`}
       >
-        <div className="w-16 h-16 rounded-2xl bg-zinc-900 border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
+        <div className="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden flex items-center justify-center shrink-0">
           {avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -51,17 +51,17 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
               className="w-full h-full object-cover"
             />
           ) : (
-            <User className="w-7 h-7 text-zinc-500" />
+            <User className="w-7 h-7 text-slate-500" />
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="text-base font-semibold text-zinc-100 truncate">
+          <h2 className="text-base font-semibold text-slate-100 truncate">
             {initialData?.fullName || 'Your Name'}
           </h2>
-          <p className="text-sm text-zinc-400 truncate">
+          <p className="text-sm text-slate-400 truncate">
             {initialData?.headline || 'Professional Headline'}
           </p>
-          <div className="flex flex-wrap items-center gap-4 mt-1.5 text-xs text-zinc-500">
+          <div className="flex flex-wrap items-center gap-4 mt-1.5 text-xs text-slate-500">
             {initialData?.location && (
               <span className="inline-flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5" />
@@ -82,11 +82,11 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
       <div className={`${ui.card} p-6 md:p-8 space-y-8`}>
         {/* Section 1: Identity */}
         <div className="space-y-5">
-          <div className="border-b border-zinc-800/80 pb-3">
-            <h3 className="text-sm font-semibold text-zinc-100">
+          <div className="border-b border-slate-800/80 pb-3">
+            <h3 className="text-sm font-semibold text-slate-100">
               Identity & Biography
             </h3>
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Displayed prominently in your portfolio hero and about section.
             </p>
           </div>
@@ -133,11 +133,11 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
 
         {/* Section 2: Contact & Location */}
         <div className="space-y-5">
-          <div className="border-b border-zinc-800/80 pb-3">
-            <h3 className="text-sm font-semibold text-zinc-100">
+          <div className="border-b border-slate-800/80 pb-3">
+            <h3 className="text-sm font-semibold text-slate-100">
               Contact & Location
             </h3>
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Public contact details displayed to visitors and recruiters.
             </p>
           </div>
@@ -184,11 +184,11 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
 
         {/* Section 3: Social & Avatar */}
         <div className="space-y-5">
-          <div className="border-b border-zinc-800/80 pb-3">
-            <h3 className="text-sm font-semibold text-zinc-100">
+          <div className="border-b border-slate-800/80 pb-3">
+            <h3 className="text-sm font-semibold text-slate-100">
               Social Profiles & Avatar
             </h3>
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               External links and profile image URL.
             </p>
           </div>
@@ -233,7 +233,7 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
           </div>
         </div>
 
-        <div className="pt-4 border-t border-zinc-800/80 flex justify-end">
+        <div className="pt-4 border-t border-slate-800/80 flex justify-end">
           <button type="submit" disabled={isPending} className={ui.primaryBtn}>
             {isPending ? (
               <>

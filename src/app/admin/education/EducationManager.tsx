@@ -84,7 +84,7 @@ export default function EducationManager({ educations }: EducationManagerProps) 
 
       {/* Control Bar */}
       <div className="flex justify-between items-center gap-4">
-        <span className="text-sm font-medium text-zinc-400">
+        <span className="text-sm font-medium text-slate-400">
           {educations.length} Academic Milestone{educations.length === 1 ? '' : 's'}
         </span>
         <button
@@ -114,14 +114,14 @@ export default function EducationManager({ educations }: EducationManagerProps) 
       {/* Create Form Card */}
       {isCreating && (
         <div className={`${ui.card} p-6 space-y-5`}>
-          <div className="flex justify-between items-center pb-3 border-b border-zinc-800/80">
-            <h2 className="text-sm font-semibold text-zinc-100">
+          <div className="flex justify-between items-center pb-3 border-b border-slate-800/80">
+            <h2 className="text-sm font-semibold text-slate-100">
               Add Education Milestone
             </h2>
             <button
               type="button"
               onClick={() => setIsCreating(false)}
-              className="p-1 rounded-lg text-zinc-500 hover:text-zinc-200 cursor-pointer"
+              className="p-1 rounded-lg text-slate-500 hover:text-slate-200 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -146,7 +146,7 @@ export default function EducationManager({ educations }: EducationManagerProps) 
                 name="degree"
                 type="text"
                 required
-                placeholder="e.g. Diplôme de Technicien Spécialisé"
+                placeholder="e.g. DiplÃ´me de Technicien SpÃ©cialisÃ©"
                 disabled={isCreatePending}
                 className={ui.input}
               />
@@ -192,11 +192,11 @@ export default function EducationManager({ educations }: EducationManagerProps) 
                 type="checkbox"
                 checked={isCurrentActive}
                 onChange={(e) => setIsCurrentActive(e.target.checked)}
-                className="w-4 h-4 rounded border-zinc-700 bg-zinc-900 text-indigo-600 focus:ring-indigo-500/30"
+                className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-blue-600 focus:ring-blue-500/30"
               />
               <label
                 htmlFor="isCurrentNew"
-                className="text-sm text-zinc-300 select-none cursor-pointer"
+                className="text-sm text-slate-300 select-none cursor-pointer"
               >
                 Currently enrolled / In progress
               </label>
@@ -246,16 +246,16 @@ export default function EducationManager({ educations }: EducationManagerProps) 
 
       {/* Edit Form Card */}
       {editingItem && (
-        <div className={`${ui.card} p-6 space-y-5 border-indigo-500/30`}>
-          <div className="flex justify-between items-center pb-3 border-b border-zinc-800/80">
-            <h2 className="text-sm font-semibold text-zinc-100">
+        <div className={`${ui.card} p-6 space-y-5 border-blue-500/30`}>
+          <div className="flex justify-between items-center pb-3 border-b border-slate-800/80">
+            <h2 className="text-sm font-semibold text-slate-100">
               Edit Education:{' '}
-              <span className="text-indigo-400">{editingItem.institution}</span>
+              <span className="text-blue-400">{editingItem.institution}</span>
             </h2>
             <button
               type="button"
               onClick={() => setEditingItem(null)}
-              className="p-1 rounded-lg text-zinc-500 hover:text-zinc-200 cursor-pointer"
+              className="p-1 rounded-lg text-slate-500 hover:text-slate-200 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -334,11 +334,11 @@ export default function EducationManager({ educations }: EducationManagerProps) 
                 type="checkbox"
                 checked={isCurrentActive}
                 onChange={(e) => setIsCurrentActive(e.target.checked)}
-                className="w-4 h-4 rounded border-zinc-700 bg-zinc-900 text-indigo-600 focus:ring-indigo-500/30"
+                className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-blue-600 focus:ring-blue-500/30"
               />
               <label
                 htmlFor="isCurrentEdit"
-                className="text-sm text-zinc-300 select-none cursor-pointer"
+                className="text-sm text-slate-300 select-none cursor-pointer"
               >
                 Currently enrolled / In progress
               </label>
@@ -396,23 +396,23 @@ export default function EducationManager({ educations }: EducationManagerProps) 
       {/* Timeline List */}
       <div className="space-y-4">
         {educations.length === 0 ? (
-          <div className={`${ui.card} p-12 text-center text-sm text-zinc-500`}>
+          <div className={`${ui.card} p-12 text-center text-sm text-slate-500`}>
             No academic qualifications recorded yet.
           </div>
         ) : (
           educations.map((edu) => (
             <div
               key={edu.id}
-              className={`${ui.card} p-6 space-y-4 hover:border-zinc-700/80 transition-colors`}
+              className={`${ui.card} p-6 space-y-4 hover:border-slate-700/80 transition-colors`}
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0 mt-0.5">
+                  <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 shrink-0 mt-0.5">
                     <GraduationCap className="w-5 h-5" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-semibold text-zinc-100 text-base">
+                      <h3 className="font-semibold text-slate-100 text-base">
                         {edu.degree}
                       </h3>
                       {edu.isCurrent && (
@@ -421,8 +421,8 @@ export default function EducationManager({ educations }: EducationManagerProps) 
                         </span>
                       )}
                     </div>
-                    <p className="text-sm text-zinc-400 mt-0.5">
-                      <span className="text-zinc-200 font-medium">{edu.institution}</span>{' '}
+                    <p className="text-sm text-slate-400 mt-0.5">
+                      <span className="text-slate-200 font-medium">{edu.institution}</span>{' '}
                       &bull; {edu.fieldOfStudy}
                     </p>
                   </div>
@@ -458,14 +458,14 @@ export default function EducationManager({ educations }: EducationManagerProps) 
               </div>
 
               {edu.description && (
-                <p className="text-sm text-zinc-300 leading-relaxed pl-0 sm:pl-[54px]">
+                <p className="text-sm text-slate-300 leading-relaxed pl-0 sm:pl-[54px]">
                   {edu.description}
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-zinc-800/80 text-xs text-zinc-500">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800/80 text-xs text-slate-500">
                 <div className="flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-zinc-500" />
+                  <Calendar className="w-3.5 h-3.5 text-slate-500" />
                   <span>
                     {new Date(edu.startDate).toLocaleDateString(undefined, {
                       year: 'numeric',

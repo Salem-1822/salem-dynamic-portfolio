@@ -38,7 +38,7 @@ export default function FeedbackBanner({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss notification"
-          className="p-1 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 transition-colors shrink-0 cursor-pointer"
+          className="p-1 rounded-md text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-colors shrink-0 cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>

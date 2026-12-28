@@ -101,8 +101,8 @@ export default function SkillManager({ skills }: SkillManagerProps) {
             onClick={() => setSelectedCategory('ALL')}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
               selectedCategory === 'ALL'
-                ? 'bg-indigo-600 text-white border-indigo-500'
-                : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70'
+                ? 'bg-blue-600 text-white border-blue-500'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-100 hover:bg-slate-800/70'
             }`}
           >
             All ({skills.length})
@@ -114,8 +114,8 @@ export default function SkillManager({ skills }: SkillManagerProps) {
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
                 selectedCategory === cat
-                  ? 'bg-indigo-600 text-white border-indigo-500'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70'
+                  ? 'bg-blue-600 text-white border-blue-500'
+                  : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-100 hover:bg-slate-800/70'
               }`}
             >
               {categoryLabel(cat)} ({skills.filter((s) => s.category === cat).length})
@@ -149,12 +149,12 @@ export default function SkillManager({ skills }: SkillManagerProps) {
       {/* Create Form */}
       {isCreating && (
         <div className={`${ui.card} p-6 space-y-5`}>
-          <div className="flex justify-between items-center pb-3 border-b border-zinc-800/80">
-            <h2 className="text-sm font-semibold text-zinc-100">Add New Skill</h2>
+          <div className="flex justify-between items-center pb-3 border-b border-slate-800/80">
+            <h2 className="text-sm font-semibold text-slate-100">Add New Skill</h2>
             <button
               type="button"
               onClick={() => setIsCreating(false)}
-              className="p-1 rounded-lg text-zinc-500 hover:text-zinc-200 cursor-pointer"
+              className="p-1 rounded-lg text-slate-500 hover:text-slate-200 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -247,15 +247,15 @@ export default function SkillManager({ skills }: SkillManagerProps) {
 
       {/* Edit Form */}
       {editingSkill && (
-        <div className={`${ui.card} p-6 space-y-5 border-indigo-500/30`}>
-          <div className="flex justify-between items-center pb-3 border-b border-zinc-800/80">
-            <h2 className="text-sm font-semibold text-zinc-100">
-              Edit Skill: <span className="text-indigo-400">{editingSkill.name}</span>
+        <div className={`${ui.card} p-6 space-y-5 border-blue-500/30`}>
+          <div className="flex justify-between items-center pb-3 border-b border-slate-800/80">
+            <h2 className="text-sm font-semibold text-slate-100">
+              Edit Skill: <span className="text-blue-400">{editingSkill.name}</span>
             </h2>
             <button
               type="button"
               onClick={() => setEditingSkill(null)}
-              className="p-1 rounded-lg text-zinc-500 hover:text-zinc-200 cursor-pointer"
+              className="p-1 rounded-lg text-slate-500 hover:text-slate-200 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -363,7 +363,7 @@ export default function SkillManager({ skills }: SkillManagerProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredSkills.length === 0 ? (
           <div
-            className={`${ui.card} col-span-full py-12 text-center text-sm text-zinc-500`}
+            className={`${ui.card} col-span-full py-12 text-center text-sm text-slate-500`}
           >
             No skills found for this category.
           </div>
@@ -371,19 +371,19 @@ export default function SkillManager({ skills }: SkillManagerProps) {
           filteredSkills.map((skill) => (
             <div
               key={skill.id}
-              className={`${ui.card} p-5 flex flex-col justify-between gap-4 hover:border-zinc-700/80 transition-colors`}
+              className={`${ui.card} p-5 flex flex-col justify-between gap-4 hover:border-slate-700/80 transition-colors`}
             >
               <div className="flex justify-between items-start gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 shrink-0">
                       <Cpu className="w-3.5 h-3.5" />
                     </div>
-                    <h3 className="font-semibold text-zinc-100 text-sm truncate">
+                    <h3 className="font-semibold text-slate-100 text-sm truncate">
                       {skill.name}
                     </h3>
                   </div>
-                  <span className="inline-block mt-2 text-[11px] font-mono px-2 py-0.5 rounded-md bg-zinc-900 text-zinc-400 border border-zinc-800">
+                  <span className="inline-block mt-2 text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-900 text-slate-400 border border-slate-800">
                     {skill.category}
                   </span>
                 </div>
@@ -424,21 +424,21 @@ export default function SkillManager({ skills }: SkillManagerProps) {
               {skill.level !== null && (
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-xs">
-                    <span className="text-zinc-400">Proficiency</span>
-                    <span className="font-mono font-medium text-indigo-400">
+                    <span className="text-slate-400">Proficiency</span>
+                    <span className="font-mono font-medium text-blue-400">
                       {skill.level}%
                     </span>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
                     <div
-                      className="h-full bg-indigo-500 rounded-full transition-all duration-300"
+                      className="h-full bg-blue-500 rounded-full transition-all duration-300"
                       style={{ width: `${skill.level}%` }}
                     />
                   </div>
                 </div>
               )}
 
-              <div className="flex justify-between items-center text-xs text-zinc-500 pt-3 border-t border-zinc-800/80 font-mono">
+              <div className="flex justify-between items-center text-xs text-slate-500 pt-3 border-t border-slate-800/80 font-mono">
                 <span>icon: {skill.icon || 'default'}</span>
                 <span>#{skill.displayOrder}</span>
               </div>

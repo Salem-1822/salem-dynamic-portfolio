@@ -55,7 +55,7 @@ function statusBadgeClass(status: ProjectStatus): string {
     case 'IN_PROGRESS':
       return 'bg-amber-500/15 text-amber-300 border-amber-500/30'
     case 'ARCHIVED':
-      return 'bg-zinc-900/90 text-zinc-400 border-zinc-700/80'
+      return 'bg-slate-900/90 text-slate-400 border-slate-700/80'
   }
 }
 
@@ -206,8 +206,8 @@ export default function ProjectManager({
             onClick={() => setStatusFilter('ALL')}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
               statusFilter === 'ALL'
-                ? 'bg-indigo-600 text-white border-indigo-500'
-                : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70'
+                ? 'bg-blue-600 text-white border-blue-500'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-100 hover:bg-slate-800/70'
             }`}
           >
             All ({projects.length})
@@ -219,8 +219,8 @@ export default function ProjectManager({
               onClick={() => setStatusFilter(st)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
                 statusFilter === st
-                  ? 'bg-indigo-600 text-white border-indigo-500'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70'
+                  ? 'bg-blue-600 text-white border-blue-500'
+                  : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-100 hover:bg-slate-800/70'
               }`}
             >
               {statusLabel(st)} ({projects.filter((p) => p.status === st).length})
@@ -251,17 +251,17 @@ export default function ProjectManager({
       {mode !== 'idle' && (
         <div
           className={`${ui.card} p-6 space-y-5 ${
-            mode === 'edit' ? 'border-indigo-500/30' : ''
+            mode === 'edit' ? 'border-blue-500/30' : ''
           }`}
         >
-          <div className="flex justify-between items-center pb-3 border-b border-zinc-800/80">
-            <h2 className="text-sm font-semibold text-zinc-100">
+          <div className="flex justify-between items-center pb-3 border-b border-slate-800/80">
+            <h2 className="text-sm font-semibold text-slate-100">
               {mode === 'create' ? (
                 'Create New Project'
               ) : (
                 <>
                   Edit Project:{' '}
-                  <span className="text-indigo-400">{editingItem?.title}</span>
+                  <span className="text-blue-400">{editingItem?.title}</span>
                 </>
               )}
             </h2>
@@ -271,7 +271,7 @@ export default function ProjectManager({
                 setMode('idle')
                 setEditingItem(null)
               }}
-              className="p-1 rounded-lg text-zinc-500 hover:text-zinc-200 cursor-pointer"
+              className="p-1 rounded-lg text-slate-500 hover:text-slate-200 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -303,7 +303,7 @@ export default function ProjectManager({
             <div>
               <label className={ui.label}>
                 URL Slug *{' '}
-                <span className="text-zinc-500 font-normal">
+                <span className="text-slate-500 font-normal">
                   (auto-slugified, editable)
                 </span>
               </label>
@@ -376,7 +376,7 @@ export default function ProjectManager({
             </div>
 
             {/* Cover Image Dropzone + Direct URL */}
-            <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5 p-4 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
+            <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5 p-4 rounded-xl bg-slate-950/60 border border-slate-800/80">
               <FileDropzone
                 key={dropzoneKey}
                 name="coverImage"
@@ -401,24 +401,24 @@ export default function ProjectManager({
                     disabled={isPending}
                     className={`${ui.input} font-mono text-xs`}
                   />
-                  <p className="text-[11px] text-zinc-500 mt-1.5">
+                  <p className="text-[11px] text-slate-500 mt-1.5">
                     Uploading a file takes priority over the URL field.
                   </p>
                 </div>
 
                 {imageUrl && (
-                  <div className="flex items-center gap-3 p-2.5 rounded-lg bg-zinc-900 border border-zinc-800">
+                  <div className="flex items-center gap-3 p-2.5 rounded-lg bg-slate-900 border border-slate-800">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={imageUrl}
                       alt="Current cover preview"
-                      className="w-12 h-12 rounded-md object-cover border border-zinc-700 shrink-0"
+                      className="w-12 h-12 rounded-md object-cover border border-slate-700 shrink-0"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-medium text-zinc-300">
+                      <p className="text-xs font-medium text-slate-300">
                         Current Cover URL
                       </p>
-                      <p className="text-[11px] font-mono text-zinc-500 truncate">
+                      <p className="text-[11px] font-mono text-slate-500 truncate">
                         {imageUrl}
                       </p>
                     </div>
@@ -435,11 +435,11 @@ export default function ProjectManager({
                 checked={featured}
                 onChange={(e) => setFeatured(e.target.checked)}
                 disabled={isPending}
-                className="w-4 h-4 rounded border-zinc-700 bg-zinc-900 text-indigo-600 focus:ring-indigo-500/30"
+                className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-blue-600 focus:ring-blue-500/30"
               />
               <label
                 htmlFor="projectFeatured"
-                className="text-sm text-zinc-300 select-none cursor-pointer"
+                className="text-sm text-slate-300 select-none cursor-pointer"
               >
                 Featured project (highlighted on public portfolio homepage)
               </label>
@@ -460,11 +460,11 @@ export default function ProjectManager({
             </div>
 
             {/* Multi-Select Skills */}
-            <div className="md:col-span-2 border-t border-zinc-800/80 pt-4">
+            <div className="md:col-span-2 border-t border-slate-800/80 pt-4">
               <label className={ui.label}>
                 Linked Technical Stack ({selectedSkillIds.length} selected)
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-3 rounded-lg bg-zinc-950/60 border border-zinc-800/80">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-3 rounded-lg bg-slate-950/60 border border-slate-800/80">
                 {allSkills.map((skill) => {
                   const isSelected = selectedSkillIds.includes(skill.id)
                   return (
@@ -472,8 +472,8 @@ export default function ProjectManager({
                       key={skill.id}
                       className={`flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer transition-colors select-none text-xs border ${
                         isSelected
-                          ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-300 font-medium'
-                          : 'bg-zinc-900/60 border-zinc-800/80 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+                          ? 'bg-blue-500/15 border-blue-500/40 text-blue-300 font-medium'
+                          : 'bg-slate-900/60 border-slate-800/80 text-slate-400 hover:text-slate-200 hover:border-slate-700'
                       }`}
                     >
                       <input
@@ -482,7 +482,7 @@ export default function ProjectManager({
                         value={skill.id}
                         checked={isSelected}
                         onChange={() => toggleSkill(skill.id)}
-                        className="rounded border-zinc-700 bg-zinc-900 text-indigo-600 focus:ring-indigo-500/30"
+                        className="rounded border-slate-700 bg-slate-900 text-blue-600 focus:ring-blue-500/30"
                       />
                       <span className="truncate">{skill.name}</span>
                     </label>
@@ -527,7 +527,7 @@ export default function ProjectManager({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {filteredProjects.length === 0 ? (
           <div
-            className={`${ui.card} col-span-full p-12 text-center text-sm text-zinc-500`}
+            className={`${ui.card} col-span-full p-12 text-center text-sm text-slate-500`}
           >
             No projects found matching this filter.
           </div>
@@ -535,10 +535,10 @@ export default function ProjectManager({
           filteredProjects.map((project) => (
             <div
               key={project.id}
-              className={`${ui.card} overflow-hidden flex flex-col justify-between hover:border-zinc-700/80 transition-colors`}
+              className={`${ui.card} overflow-hidden flex flex-col justify-between hover:border-slate-700/80 transition-colors`}
             >
               <div>
-                <div className="relative h-44 bg-zinc-950 border-b border-zinc-800/80 overflow-hidden flex items-center justify-center">
+                <div className="relative h-44 bg-slate-950 border-b border-slate-800/80 overflow-hidden flex items-center justify-center">
                   {project.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -547,7 +547,7 @@ export default function ProjectManager({
                       className="w-full h-full object-cover opacity-90"
                     />
                   ) : (
-                    <div className="flex flex-col items-center gap-2 text-zinc-600">
+                    <div className="flex flex-col items-center gap-2 text-slate-600">
                       <ImageIcon className="w-7 h-7" />
                       <span className="text-xs font-medium">No Cover Image</span>
                     </div>
@@ -562,14 +562,14 @@ export default function ProjectManager({
                       {statusLabel(project.status)}
                     </span>
                     {project.featured && (
-                      <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-indigo-600/90 text-white border border-indigo-400/30 backdrop-blur-md inline-flex items-center gap-1">
+                      <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-600/90 text-white border border-blue-400/30 backdrop-blur-md inline-flex items-center gap-1">
                         <Star className="w-3 h-3 fill-white" />
                         Featured
                       </span>
                     )}
                   </div>
 
-                  <div className="absolute top-3 right-3 flex items-center gap-1 bg-zinc-950/85 backdrop-blur-md p-1 rounded-lg border border-zinc-800">
+                  <div className="absolute top-3 right-3 flex items-center gap-1 bg-slate-950/85 backdrop-blur-md p-1 rounded-lg border border-slate-800">
                     <button
                       type="button"
                       onClick={() => openEditForm(project)}
@@ -601,27 +601,27 @@ export default function ProjectManager({
                 <div className="p-5 space-y-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <FolderGit2 className="w-4 h-4 text-indigo-400 shrink-0" />
-                      <h3 className="font-semibold text-zinc-100 text-base truncate">
+                      <FolderGit2 className="w-4 h-4 text-blue-400 shrink-0" />
+                      <h3 className="font-semibold text-slate-100 text-base truncate">
                         {project.title}
                       </h3>
                     </div>
-                    <p className="text-xs font-mono text-zinc-500 mt-0.5">
+                    <p className="text-xs font-mono text-slate-500 mt-0.5">
                       /{project.slug}
                     </p>
                   </div>
 
-                  <p className="text-zinc-300 text-sm leading-relaxed line-clamp-3">
+                  <p className="text-slate-300 text-sm leading-relaxed line-clamp-3">
                     {project.description}
                   </p>
 
                   {project.skills.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      <Tag className="w-3.5 h-3.5 text-zinc-500 mr-0.5" />
+                      <Tag className="w-3.5 h-3.5 text-slate-500 mr-0.5" />
                       {project.skills.map(({ skill }) => (
                         <span
                           key={skill.id}
-                          className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-zinc-900 border border-zinc-800 text-zinc-300"
+                          className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-900 border border-slate-800 text-slate-300"
                         >
                           {skill.name}
                         </span>
@@ -631,14 +631,14 @@ export default function ProjectManager({
                 </div>
               </div>
 
-              <div className="px-5 py-3.5 border-t border-zinc-800/80 bg-zinc-950/40 flex items-center justify-between text-xs text-zinc-400">
+              <div className="px-5 py-3.5 border-t border-slate-800/80 bg-slate-950/40 flex items-center justify-between text-xs text-slate-400">
                 <div className="flex items-center gap-4">
                   {project.githubUrl && (
                     <a
                       href={project.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 hover:text-indigo-400 transition-colors"
+                      className="inline-flex items-center gap-1.5 hover:text-blue-400 transition-colors"
                     >
                       <GitBranch className="w-3.5 h-3.5" />
                       <span>Source</span>
@@ -649,18 +649,18 @@ export default function ProjectManager({
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 hover:text-indigo-400 transition-colors"
+                      className="inline-flex items-center gap-1.5 hover:text-blue-400 transition-colors"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>Live Demo</span>
                     </a>
                   )}
                   {!project.githubUrl && !project.liveUrl && (
-                    <span className="text-zinc-600">No external links</span>
+                    <span className="text-slate-600">No external links</span>
                   )}
                 </div>
 
-                <span className="font-mono text-[11px] text-zinc-500">
+                <span className="font-mono text-[11px] text-slate-500">
                   Order #{project.displayOrder}
                 </span>
               </div>

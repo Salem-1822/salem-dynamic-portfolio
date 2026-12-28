@@ -101,21 +101,21 @@ export default function CVManager({ cvs }: CVManagerProps) {
             {activeCV ? (
               <div>
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <h2 className="text-base font-semibold text-zinc-100 truncate">
+                  <h2 className="text-base font-semibold text-slate-100 truncate">
                     {activeCV.fileName}
                   </h2>
                   <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
                     Active
                   </span>
                 </div>
-                <p className="text-xs text-zinc-400 mt-1">
+                <p className="text-xs text-slate-400 mt-1">
                   {formatBytes(activeCV.fileSize)} &bull; Uploaded{' '}
                   {new Date(activeCV.uploadedAt).toLocaleString()} &bull; By{' '}
                   {activeCV.admin.email}
                 </p>
               </div>
             ) : (
-              <p className="text-sm text-zinc-400">
+              <p className="text-sm text-slate-400">
                 No active CV selected. Upload a PDF document below or activate an archived version.
               </p>
             )}
@@ -155,21 +155,21 @@ export default function CVManager({ cvs }: CVManagerProps) {
         </div>
 
         {activeCV && showInlinePreview && (
-          <div className="pt-4 border-t border-zinc-800/80 space-y-2.5">
-            <div className="rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950 h-[560px]">
+          <div className="pt-4 border-t border-slate-800/80 space-y-2.5">
+            <div className="rounded-xl overflow-hidden border border-slate-800 bg-slate-950 h-[560px]">
               <iframe
                 src={activeCV.fileUrl}
                 title={`Preview ${activeCV.fileName}`}
                 className="w-full h-full"
               />
             </div>
-            <p className="text-xs text-zinc-500 flex items-center justify-between gap-2">
+            <p className="text-xs text-slate-500 flex items-center justify-between gap-2">
               <span>Inline preview loaded from Cloudinary secure URL.</span>
               <a
                 href={activeCV.fileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-indigo-400 hover:text-indigo-300 underline"
+                className="text-blue-400 hover:text-blue-300 underline"
               >
                 Open PDF in new tab
               </a>
@@ -180,13 +180,13 @@ export default function CVManager({ cvs }: CVManagerProps) {
 
       {/* Upload Dropzone Card */}
       <div className={`${ui.card} p-6 space-y-5`}>
-        <div className="border-b border-zinc-800/80 pb-3">
-          <h3 className="text-sm font-semibold text-zinc-100">
+        <div className="border-b border-slate-800/80 pb-3">
+          <h3 className="text-sm font-semibold text-slate-100">
             Upload New Resume (PDF)
           </h3>
-          <p className="text-xs text-zinc-400 mt-0.5">
+          <p className="text-xs text-slate-400 mt-0.5">
             Streamed directly to Cloudinary folder{' '}
-            <code className="font-mono text-indigo-400">portfolio/cv</code> with public PDF delivery. Max size 5MB.
+            <code className="font-mono text-blue-400">portfolio/cv</code> with public PDF delivery. Max size 5MB.
           </p>
         </div>
 
@@ -229,30 +229,30 @@ export default function CVManager({ cvs }: CVManagerProps) {
 
       {/* Uploaded CVs Version History */}
       <div className={`${ui.card} overflow-hidden`}>
-        <div className="px-6 py-4 border-b border-zinc-800/80 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-zinc-100">
+        <div className="px-6 py-4 border-b border-slate-800/80 flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-slate-100">
             Version History ({cvs.length})
           </h3>
-          <span className="text-xs text-zinc-500">Cloudinary Archive</span>
+          <span className="text-xs text-slate-500">Cloudinary Archive</span>
         </div>
 
-        <div className="divide-y divide-zinc-800/60">
+        <div className="divide-y divide-slate-800/60">
           {cvs.length === 0 ? (
-            <div className="p-12 text-center text-sm text-zinc-500">
+            <div className="p-12 text-center text-sm text-slate-500">
               No CV documents uploaded yet.
             </div>
           ) : (
             cvs.map((cv) => (
               <div
                 key={cv.id}
-                className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-zinc-900/40 transition-colors"
+                className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-900/40 transition-colors"
               >
                 <div className="flex items-start gap-3.5 min-w-0">
                   <div
                     className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
                       cv.isActive
                         ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                        : 'bg-zinc-900 border-zinc-800 text-zinc-400'
+                        : 'bg-slate-900 border-slate-800 text-slate-400'
                     }`}
                   >
                     <FileText className="w-5 h-5" />
@@ -260,7 +260,7 @@ export default function CVManager({ cvs }: CVManagerProps) {
 
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-zinc-100 text-sm truncate max-w-xs">
+                      <span className="font-semibold text-slate-100 text-sm truncate max-w-xs">
                         {cv.fileName}
                       </span>
                       {cv.isActive ? (
@@ -268,16 +268,16 @@ export default function CVManager({ cvs }: CVManagerProps) {
                           Active
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-zinc-900 border border-zinc-800 text-zinc-400">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-900 border border-slate-800 text-slate-400">
                           Archived
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-zinc-400 mt-1">
+                    <p className="text-xs text-slate-400 mt-1">
                       {formatBytes(cv.fileSize)} &bull; Uploaded{' '}
                       {new Date(cv.uploadedAt).toLocaleString()} &bull; {cv.admin.email}
                     </p>
-                    <p className="text-[11px] font-mono text-zinc-500 truncate mt-0.5">
+                    <p className="text-[11px] font-mono text-slate-500 truncate mt-0.5">
                       {cv.publicId}
                     </p>
                   </div>
@@ -290,7 +290,7 @@ export default function CVManager({ cvs }: CVManagerProps) {
                       <button
                         type="submit"
                         disabled={isActivatePending}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 hover:bg-indigo-600 hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-500/10 border border-blue-500/20 text-blue-400 hover:bg-blue-600 hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Set Active</span>
@@ -302,7 +302,7 @@ export default function CVManager({ cvs }: CVManagerProps) {
                     href={cv.fileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-800 bg-slate-900 text-slate-300 hover:text-slate-100 hover:bg-slate-800 transition-colors"
                     title="View PDF"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -312,7 +312,7 @@ export default function CVManager({ cvs }: CVManagerProps) {
                   <a
                     href={`/api/admin/cv/${cv.id}/download`}
                     download={cv.fileName}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-800 bg-slate-900 text-slate-300 hover:text-slate-100 hover:bg-slate-800 transition-colors"
                     title="Download PDF"
                   >
                     <Download className="w-3.5 h-3.5" />

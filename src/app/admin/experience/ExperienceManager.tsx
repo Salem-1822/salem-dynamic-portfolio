@@ -102,7 +102,7 @@ export default function ExperienceManager({
 
       {/* Control Bar */}
       <div className="flex justify-between items-center gap-4">
-        <span className="text-sm font-medium text-zinc-400">
+        <span className="text-sm font-medium text-slate-400">
           {experiences.length} Career Role{experiences.length === 1 ? '' : 's'}
         </span>
         <button
@@ -133,14 +133,14 @@ export default function ExperienceManager({
       {/* Create Card */}
       {isCreating && (
         <div className={`${ui.card} p-6 space-y-5`}>
-          <div className="flex justify-between items-center pb-3 border-b border-zinc-800/80">
-            <h2 className="text-sm font-semibold text-zinc-100">
+          <div className="flex justify-between items-center pb-3 border-b border-slate-800/80">
+            <h2 className="text-sm font-semibold text-slate-100">
               Add Career Experience
             </h2>
             <button
               type="button"
               onClick={() => setIsCreating(false)}
-              className="p-1 rounded-lg text-zinc-500 hover:text-zinc-200 cursor-pointer"
+              className="p-1 rounded-lg text-slate-500 hover:text-slate-200 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -221,11 +221,11 @@ export default function ExperienceManager({
                 type="checkbox"
                 checked={isCurrentActive}
                 onChange={(e) => setIsCurrentActive(e.target.checked)}
-                className="w-4 h-4 rounded border-zinc-700 bg-zinc-900 text-indigo-600 focus:ring-indigo-500/30"
+                className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-blue-600 focus:ring-blue-500/30"
               />
               <label
                 htmlFor="isCurrentExpNew"
-                className="text-sm text-zinc-300 select-none cursor-pointer"
+                className="text-sm text-slate-300 select-none cursor-pointer"
               >
                 Present role (currently working here)
               </label>
@@ -246,11 +246,11 @@ export default function ExperienceManager({
             </div>
 
             {/* Multi-Select Skills */}
-            <div className="md:col-span-2 border-t border-zinc-800/80 pt-4">
+            <div className="md:col-span-2 border-t border-slate-800/80 pt-4">
               <label className={ui.label}>
                 Linked Technical Skills ({selectedSkillIds.length} selected)
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-3 rounded-lg bg-zinc-950/60 border border-zinc-800/80">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-3 rounded-lg bg-slate-950/60 border border-slate-800/80">
                 {allSkills.map((skill) => {
                   const isSelected = selectedSkillIds.includes(skill.id)
                   return (
@@ -258,8 +258,8 @@ export default function ExperienceManager({
                       key={skill.id}
                       className={`flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer transition-colors select-none text-xs border ${
                         isSelected
-                          ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-300 font-medium'
-                          : 'bg-zinc-900/60 border-zinc-800/80 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+                          ? 'bg-blue-500/15 border-blue-500/40 text-blue-300 font-medium'
+                          : 'bg-slate-900/60 border-slate-800/80 text-slate-400 hover:text-slate-200 hover:border-slate-700'
                       }`}
                     >
                       <input
@@ -268,7 +268,7 @@ export default function ExperienceManager({
                         value={skill.id}
                         checked={isSelected}
                         onChange={() => toggleSkill(skill.id)}
-                        className="rounded border-zinc-700 bg-zinc-900 text-indigo-600 focus:ring-indigo-500/30"
+                        className="rounded border-slate-700 bg-slate-900 text-blue-600 focus:ring-blue-500/30"
                       />
                       <span className="truncate">{skill.name}</span>
                     </label>
@@ -299,18 +299,18 @@ export default function ExperienceManager({
 
       {/* Edit Card */}
       {editingItem && (
-        <div className={`${ui.card} p-6 space-y-5 border-indigo-500/30`}>
-          <div className="flex justify-between items-center pb-3 border-b border-zinc-800/80">
-            <h2 className="text-sm font-semibold text-zinc-100">
+        <div className={`${ui.card} p-6 space-y-5 border-blue-500/30`}>
+          <div className="flex justify-between items-center pb-3 border-b border-slate-800/80">
+            <h2 className="text-sm font-semibold text-slate-100">
               Edit Experience:{' '}
-              <span className="text-indigo-400">
+              <span className="text-blue-400">
                 {editingItem.position} @ {editingItem.company}
               </span>
             </h2>
             <button
               type="button"
               onClick={() => setEditingItem(null)}
-              className="p-1 rounded-lg text-zinc-500 hover:text-zinc-200 cursor-pointer"
+              className="p-1 rounded-lg text-slate-500 hover:text-slate-200 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -399,11 +399,11 @@ export default function ExperienceManager({
                 type="checkbox"
                 checked={isCurrentActive}
                 onChange={(e) => setIsCurrentActive(e.target.checked)}
-                className="w-4 h-4 rounded border-zinc-700 bg-zinc-900 text-indigo-600 focus:ring-indigo-500/30"
+                className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-blue-600 focus:ring-blue-500/30"
               />
               <label
                 htmlFor="isCurrentExpEdit"
-                className="text-sm text-zinc-300 select-none cursor-pointer"
+                className="text-sm text-slate-300 select-none cursor-pointer"
               >
                 Present role (currently working here)
               </label>
@@ -424,11 +424,11 @@ export default function ExperienceManager({
             </div>
 
             {/* Multi-Select Skills */}
-            <div className="md:col-span-2 border-t border-zinc-800/80 pt-4">
+            <div className="md:col-span-2 border-t border-slate-800/80 pt-4">
               <label className={ui.label}>
                 Linked Technical Skills ({selectedSkillIds.length} selected)
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-3 rounded-lg bg-zinc-950/60 border border-zinc-800/80">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-3 rounded-lg bg-slate-950/60 border border-slate-800/80">
                 {allSkills.map((skill) => {
                   const isSelected = selectedSkillIds.includes(skill.id)
                   return (
@@ -436,8 +436,8 @@ export default function ExperienceManager({
                       key={skill.id}
                       className={`flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer transition-colors select-none text-xs border ${
                         isSelected
-                          ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-300 font-medium'
-                          : 'bg-zinc-900/60 border-zinc-800/80 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+                          ? 'bg-blue-500/15 border-blue-500/40 text-blue-300 font-medium'
+                          : 'bg-slate-900/60 border-slate-800/80 text-slate-400 hover:text-slate-200 hover:border-slate-700'
                       }`}
                     >
                       <input
@@ -446,7 +446,7 @@ export default function ExperienceManager({
                         value={skill.id}
                         checked={isSelected}
                         onChange={() => toggleSkill(skill.id)}
-                        className="rounded border-zinc-700 bg-zinc-900 text-indigo-600 focus:ring-indigo-500/30"
+                        className="rounded border-slate-700 bg-slate-900 text-blue-600 focus:ring-blue-500/30"
                       />
                       <span className="truncate">{skill.name}</span>
                     </label>
@@ -485,23 +485,23 @@ export default function ExperienceManager({
       {/* Experience Timeline List */}
       <div className="space-y-4">
         {experiences.length === 0 ? (
-          <div className={`${ui.card} p-12 text-center text-sm text-zinc-500`}>
+          <div className={`${ui.card} p-12 text-center text-sm text-slate-500`}>
             No career experience entries found.
           </div>
         ) : (
           experiences.map((exp) => (
             <div
               key={exp.id}
-              className={`${ui.card} p-6 space-y-4 hover:border-zinc-700/80 transition-colors`}
+              className={`${ui.card} p-6 space-y-4 hover:border-slate-700/80 transition-colors`}
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0 mt-0.5">
+                  <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 shrink-0 mt-0.5">
                     <Briefcase className="w-5 h-5" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-semibold text-zinc-100 text-base">
+                      <h3 className="font-semibold text-slate-100 text-base">
                         {exp.position}
                       </h3>
                       {exp.isCurrent && (
@@ -510,7 +510,7 @@ export default function ExperienceManager({
                         </span>
                       )}
                     </div>
-                    <p className="text-sm text-zinc-400 font-medium mt-0.5">
+                    <p className="text-sm text-slate-400 font-medium mt-0.5">
                       {exp.company}
                     </p>
                   </div>
@@ -545,17 +545,17 @@ export default function ExperienceManager({
                 </div>
               </div>
 
-              <p className="text-sm text-zinc-300 leading-relaxed whitespace-pre-line">
+              <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-line">
                 {exp.description}
               </p>
 
               {exp.skills.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5 text-zinc-500 mr-1" />
+                  <Tag className="w-3.5 h-3.5 text-slate-500 mr-1" />
                   {exp.skills.map(({ skill }) => (
                     <span
                       key={skill.id}
-                      className="px-2.5 py-0.5 rounded-md text-xs font-mono bg-zinc-900 border border-zinc-800 text-zinc-300"
+                      className="px-2.5 py-0.5 rounded-md text-xs font-mono bg-slate-900 border border-slate-800 text-slate-300"
                     >
                       {skill.name}
                     </span>
@@ -563,10 +563,10 @@ export default function ExperienceManager({
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-zinc-800/80 text-xs text-zinc-500">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800/80 text-xs text-slate-500">
                 <div className="flex flex-wrap items-center gap-4">
                   <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-zinc-500" />
+                    <Calendar className="w-3.5 h-3.5 text-slate-500" />
                     {new Date(exp.startDate).toLocaleDateString(undefined, {
                       year: 'numeric',
                       month: 'short',
@@ -584,7 +584,7 @@ export default function ExperienceManager({
 
                   {exp.location && (
                     <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-zinc-500" />
+                      <MapPin className="w-3.5 h-3.5 text-slate-500" />
                       {exp.location}
                     </span>
                   )}

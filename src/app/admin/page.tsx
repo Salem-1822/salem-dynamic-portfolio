@@ -26,9 +26,9 @@ function getAuditBadgeStyle(action: string): string {
     return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
   }
   if (action.includes('UPDATE') || action.includes('ACTIVATE') || action.includes('MARK_')) {
-    return 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20'
+    return 'bg-blue-500/10 text-blue-400 border-blue-500/25'
   }
-  return 'bg-zinc-800 text-zinc-300 border-zinc-700'
+  return 'bg-slate-800 text-slate-300 border-slate-700'
 }
 
 async function DashboardMetrics() {
@@ -70,20 +70,20 @@ async function DashboardMetrics() {
 
       {/* KPI Metrics Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[#111113] border border-zinc-800/80 rounded-xl p-5 hover:border-zinc-700/80 transition-colors flex flex-col justify-between gap-4">
+        <div className="bg-[#0F172A]/90 border border-slate-800/80 rounded-xl p-5 hover:border-slate-700/80 transition-colors flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-zinc-400">Total Projects</span>
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+            <span className="text-xs font-medium text-slate-400">Total Projects</span>
+            <div className="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
               <FolderGit2 className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-end justify-between">
-            <span className="text-3xl font-semibold tracking-tight text-zinc-100">
+            <span className="text-3xl font-semibold tracking-tight text-slate-100">
               {totalProjects}
             </span>
             <Link
               href="/admin/projects"
-              className="text-xs font-medium text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-1 transition-colors"
+              className="text-xs font-medium text-blue-400 hover:text-blue-300 inline-flex items-center gap-1 transition-colors"
             >
               <span>Manage</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -91,20 +91,20 @@ async function DashboardMetrics() {
           </div>
         </div>
 
-        <div className="bg-[#111113] border border-zinc-800/80 rounded-xl p-5 hover:border-zinc-700/80 transition-colors flex flex-col justify-between gap-4">
+        <div className="bg-[#0F172A]/90 border border-slate-800/80 rounded-xl p-5 hover:border-slate-700/80 transition-colors flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-zinc-400">Technical Skills</span>
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+            <span className="text-xs font-medium text-slate-400">Technical Skills</span>
+            <div className="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
               <Cpu className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-end justify-between">
-            <span className="text-3xl font-semibold tracking-tight text-zinc-100">
+            <span className="text-3xl font-semibold tracking-tight text-slate-100">
               {totalSkills}
             </span>
             <Link
               href="/admin/skills"
-              className="text-xs font-medium text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-1 transition-colors"
+              className="text-xs font-medium text-blue-400 hover:text-blue-300 inline-flex items-center gap-1 transition-colors"
             >
               <span>Manage</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -112,14 +112,14 @@ async function DashboardMetrics() {
           </div>
         </div>
 
-        <div className="bg-[#111113] border border-zinc-800/80 rounded-xl p-5 hover:border-zinc-700/80 transition-colors flex flex-col justify-between gap-4">
+        <div className="bg-[#0F172A]/90 border border-slate-800/80 rounded-xl p-5 hover:border-slate-700/80 transition-colors flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-zinc-400">Unread Inquiries</span>
+            <span className="text-xs font-medium text-slate-400">Unread Inquiries</span>
             <div
               className={`w-8 h-8 rounded-lg border flex items-center justify-center ${
                 unreadMessages > 0
                   ? 'bg-amber-500/10 border-amber-500/20 text-amber-400'
-                  : 'bg-zinc-800/80 border-zinc-700/60 text-zinc-400'
+                  : 'bg-slate-800/80 border-slate-700/60 text-slate-400'
               }`}
             >
               <Mail className="w-4 h-4" />
@@ -128,14 +128,14 @@ async function DashboardMetrics() {
           <div className="flex items-end justify-between">
             <span
               className={`text-3xl font-semibold tracking-tight ${
-                unreadMessages > 0 ? 'text-amber-400' : 'text-zinc-100'
+                unreadMessages > 0 ? 'text-amber-400' : 'text-slate-100'
               }`}
             >
               {unreadMessages}
             </span>
             <Link
               href="/admin/messages"
-              className="text-xs font-medium text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-1 transition-colors"
+              className="text-xs font-medium text-blue-400 hover:text-blue-300 inline-flex items-center gap-1 transition-colors"
             >
               <span>Inbox</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -143,14 +143,14 @@ async function DashboardMetrics() {
           </div>
         </div>
 
-        <div className="bg-[#111113] border border-zinc-800/80 rounded-xl p-5 hover:border-zinc-700/80 transition-colors flex flex-col justify-between gap-4">
+        <div className="bg-[#0F172A]/90 border border-slate-800/80 rounded-xl p-5 hover:border-slate-700/80 transition-colors flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-zinc-400">Active CV Status</span>
+            <span className="text-xs font-medium text-slate-400">Active CV Status</span>
             <div
               className={`w-8 h-8 rounded-lg border flex items-center justify-center ${
                 activeCV
                   ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                  : 'bg-zinc-800/80 border-zinc-700/60 text-zinc-400'
+                  : 'bg-slate-800/80 border-slate-700/60 text-slate-400'
               }`}
             >
               <FileCheck className="w-4 h-4" />
@@ -159,7 +159,7 @@ async function DashboardMetrics() {
           <div className="flex items-end justify-between gap-2">
             <span
               className={`text-sm font-medium truncate ${
-                activeCV ? 'text-emerald-400' : 'text-zinc-500'
+                activeCV ? 'text-emerald-400' : 'text-slate-500'
               }`}
               title={activeCV?.fileName || 'No active CV'}
             >
@@ -167,7 +167,7 @@ async function DashboardMetrics() {
             </span>
             <Link
               href="/admin/cv"
-              className="text-xs font-medium text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-1 shrink-0 transition-colors"
+              className="text-xs font-medium text-blue-400 hover:text-blue-300 inline-flex items-center gap-1 shrink-0 transition-colors"
             >
               <span>Update</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -180,68 +180,68 @@ async function DashboardMetrics() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Link
           href="/admin/projects"
-          className="flex items-center justify-between p-4 rounded-xl bg-[#111113] border border-zinc-800/80 hover:border-indigo-500/40 hover:bg-zinc-900/70 transition-all group"
+          className="flex items-center justify-between p-4 rounded-xl bg-[#0F172A]/90 border border-slate-800/80 hover:border-blue-500/40 hover:bg-slate-900/70 transition-all group"
         >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
               <Plus className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-sm font-medium text-zinc-100">Publish Project</p>
-              <p className="text-xs text-zinc-500">Add a case study & cover</p>
+              <p className="text-sm font-medium text-slate-100">Publish Project</p>
+              <p className="text-xs text-slate-500">Add a case study & cover</p>
             </div>
           </div>
-          <ArrowUpRight className="w-4 h-4 text-zinc-600 group-hover:text-indigo-400 transition-colors" />
+          <ArrowUpRight className="w-4 h-4 text-slate-600 group-hover:text-blue-400 transition-colors" />
         </Link>
 
         <Link
           href="/admin/cv"
-          className="flex items-center justify-between p-4 rounded-xl bg-[#111113] border border-zinc-800/80 hover:border-indigo-500/40 hover:bg-zinc-900/70 transition-all group"
+          className="flex items-center justify-between p-4 rounded-xl bg-[#0F172A]/90 border border-slate-800/80 hover:border-blue-500/40 hover:bg-slate-900/70 transition-all group"
         >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
               <Upload className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-sm font-medium text-zinc-100">Upload Resume</p>
-              <p className="text-xs text-zinc-500">Manage PDF versions</p>
+              <p className="text-sm font-medium text-slate-100">Upload Resume</p>
+              <p className="text-xs text-slate-500">Manage PDF versions</p>
             </div>
           </div>
-          <ArrowUpRight className="w-4 h-4 text-zinc-600 group-hover:text-indigo-400 transition-colors" />
+          <ArrowUpRight className="w-4 h-4 text-slate-600 group-hover:text-blue-400 transition-colors" />
         </Link>
 
         <Link
           href="/admin/profile"
-          className="flex items-center justify-between p-4 rounded-xl bg-[#111113] border border-zinc-800/80 hover:border-indigo-500/40 hover:bg-zinc-900/70 transition-all group"
+          className="flex items-center justify-between p-4 rounded-xl bg-[#0F172A]/90 border border-slate-800/80 hover:border-blue-500/40 hover:bg-slate-900/70 transition-all group"
         >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
               <User className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-sm font-medium text-zinc-100">Update Bio</p>
-              <p className="text-xs text-zinc-500">Edit headline & links</p>
+              <p className="text-sm font-medium text-slate-100">Update Bio</p>
+              <p className="text-xs text-slate-500">Edit headline & links</p>
             </div>
           </div>
-          <ArrowUpRight className="w-4 h-4 text-zinc-600 group-hover:text-indigo-400 transition-colors" />
+          <ArrowUpRight className="w-4 h-4 text-slate-600 group-hover:text-blue-400 transition-colors" />
         </Link>
       </div>
 
       {/* Audit Log Table */}
-      <div className="bg-[#111113] border border-zinc-800/80 rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-zinc-800/80 flex items-center justify-between gap-4">
+      <div className="bg-[#0F172A]/90 border border-slate-800/80 rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-800/80 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-4 h-4 text-indigo-400" />
-            <h2 className="text-sm font-semibold text-zinc-100">
+            <ShieldCheck className="w-4 h-4 text-blue-400" />
+            <h2 className="text-sm font-semibold text-slate-100">
               Recent Activity & Audit Log
             </h2>
           </div>
-          <span className="text-xs text-zinc-500">Latest 10 events</span>
+          <span className="text-xs text-slate-500">Latest 10 events</span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-zinc-950/70 text-zinc-400 text-xs font-medium border-b border-zinc-800/80">
+            <thead className="bg-slate-950/70 text-slate-400 text-xs font-medium border-b border-slate-800/80">
               <tr>
                 <th className="px-6 py-3">Action</th>
                 <th className="px-6 py-3">Resource</th>
@@ -250,10 +250,10 @@ async function DashboardMetrics() {
                 <th className="px-6 py-3">Timestamp</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800/60">
+            <tbody className="divide-y divide-slate-800/60">
               {recentLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-10 text-center text-sm text-zinc-500">
+                  <td colSpan={5} className="px-6 py-10 text-center text-sm text-slate-500">
                     No audit events recorded yet.
                   </td>
                 </tr>
@@ -261,7 +261,7 @@ async function DashboardMetrics() {
                 recentLogs.map((log) => (
                   <tr
                     key={log.id}
-                    className="hover:bg-zinc-900/50 transition-colors"
+                    className="hover:bg-slate-900/50 transition-colors"
                   >
                     <td className="px-6 py-3.5">
                       <span
@@ -272,18 +272,18 @@ async function DashboardMetrics() {
                         {log.action}
                       </span>
                     </td>
-                    <td className="px-6 py-3.5 text-zinc-300 text-xs font-medium">
+                    <td className="px-6 py-3.5 text-slate-300 text-xs font-medium">
                       {log.entityType}
                     </td>
-                    <td className="px-6 py-3.5 text-zinc-500 text-xs font-mono">
-                      {log.entityId ? `${log.entityId.slice(0, 12)}…` : '—'}
+                    <td className="px-6 py-3.5 text-slate-500 text-xs font-mono">
+                      {log.entityId ? `${log.entityId.slice(0, 12)}â€¦` : 'â€”'}
                     </td>
-                    <td className="px-6 py-3.5 text-zinc-400 text-xs">
+                    <td className="px-6 py-3.5 text-slate-400 text-xs">
                       {log.admin?.email ?? 'System'}
                     </td>
-                    <td className="px-6 py-3.5 text-zinc-500 text-xs whitespace-nowrap">
+                    <td className="px-6 py-3.5 text-slate-500 text-xs whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-zinc-600" />
+                        <Clock className="w-3.5 h-3.5 text-slate-600" />
                         {new Date(log.createdAt).toLocaleString()}
                       </span>
                     </td>
@@ -302,7 +302,7 @@ export default function AdminDashboardPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-sm text-zinc-500">Loading dashboard metrics...</div>
+        <div className="p-8 text-sm text-slate-500">Loading dashboard metrics...</div>
       }
     >
       <DashboardMetrics />

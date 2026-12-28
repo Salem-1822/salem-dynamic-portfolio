@@ -39,7 +39,7 @@ export default function CVAdminPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-sm text-zinc-500">Loading CV archive...</div>
+        <div className="p-8 text-sm text-slate-500">Loading CV archive...</div>
       }
     >
       <CVLoader />

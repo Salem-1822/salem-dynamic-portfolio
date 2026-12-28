@@ -32,7 +32,7 @@ export default function EducationPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-sm text-zinc-500">Loading education milestones...</div>
+        <div className="p-8 text-sm text-slate-500">Loading education milestones...</div>
       }
     >
       <EducationLoader />

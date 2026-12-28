@@ -87,8 +87,8 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
             onClick={() => setFilter('ALL')}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
               filter === 'ALL'
-                ? 'bg-indigo-600 text-white border-indigo-500'
-                : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70'
+                ? 'bg-blue-600 text-white border-blue-500'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-100 hover:bg-slate-800/70'
             }`}
           >
             All ({messages.length})
@@ -98,8 +98,8 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
             onClick={() => setFilter('UNREAD')}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border inline-flex items-center gap-1.5 ${
               filter === 'UNREAD'
-                ? 'bg-indigo-600 text-white border-indigo-500'
-                : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70'
+                ? 'bg-blue-600 text-white border-blue-500'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-100 hover:bg-slate-800/70'
             }`}
           >
             <span>Unread ({unreadCount})</span>
@@ -112,8 +112,8 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
             onClick={() => setFilter('READ')}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
               filter === 'READ'
-                ? 'bg-indigo-600 text-white border-indigo-500'
-                : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70'
+                ? 'bg-blue-600 text-white border-blue-500'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-100 hover:bg-slate-800/70'
             }`}
           >
             Read ({readCount})
@@ -124,7 +124,7 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
           className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border self-start sm:self-auto ${
             unreadCount > 0
               ? 'bg-amber-500/10 border-amber-500/20 text-amber-300'
-              : 'bg-zinc-900 border-zinc-800 text-zinc-400'
+              : 'bg-slate-900 border-slate-800 text-slate-400'
           }`}
         >
           {unreadCount} Unread Inquiry{unreadCount === 1 ? '' : 's'}
@@ -134,11 +134,11 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
       {/* Split-Pane Inbox */}
       {messages.length === 0 ? (
         <div className={`${ui.card} p-14 text-center space-y-2.5`}>
-          <div className="w-11 h-11 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-500 mx-auto">
+          <div className="w-11 h-11 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-500 mx-auto">
             <Inbox className="w-5 h-5" />
           </div>
-          <p className="text-sm font-medium text-zinc-200">Your inbox is empty</p>
-          <p className="text-xs text-zinc-500">
+          <p className="text-sm font-medium text-slate-200">Your inbox is empty</p>
+          <p className="text-xs text-slate-500">
             Contact inquiries submitted from your public portfolio will appear here.
           </p>
         </div>
@@ -146,10 +146,10 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left Pane: Message List */}
           <div
-            className={`${ui.card} lg:col-span-5 overflow-hidden divide-y divide-zinc-800/60 max-h-[640px] overflow-y-auto`}
+            className={`${ui.card} lg:col-span-5 overflow-hidden divide-y divide-slate-800/60 max-h-[640px] overflow-y-auto`}
           >
             {filteredMessages.length === 0 ? (
-              <div className="p-8 text-center text-sm text-zinc-500">
+              <div className="p-8 text-center text-sm text-slate-500">
                 No messages match this filter.
               </div>
             ) : (
@@ -162,8 +162,8 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
                     onClick={() => setSelectedId(msg.id)}
                     className={`w-full text-left p-4 transition-colors cursor-pointer block border-l-2 ${
                       isSelected
-                        ? 'bg-indigo-500/10 border-l-indigo-500'
-                        : 'border-l-transparent hover:bg-zinc-900/70'
+                        ? 'bg-blue-500/10 border-l-blue-500'
+                        : 'border-l-transparent hover:bg-slate-900/70'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
@@ -174,31 +174,31 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
                             title="Unread"
                           />
                         ) : (
-                          <MailOpen className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                          <MailOpen className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                         )}
                         <span
                           className={`text-sm truncate ${
                             !msg.isRead
-                              ? 'text-zinc-100 font-semibold'
-                              : 'text-zinc-300 font-medium'
+                              ? 'text-slate-100 font-semibold'
+                              : 'text-slate-300 font-medium'
                           }`}
                         >
                           {msg.fullName}
                         </span>
                       </div>
-                      <span className="text-[11px] text-zinc-500 shrink-0">
+                      <span className="text-[11px] text-slate-500 shrink-0">
                         {new Date(msg.createdAt).toLocaleDateString()}
                       </span>
                     </div>
 
                     <p
                       className={`truncate text-xs ${
-                        !msg.isRead ? 'text-zinc-200 font-medium' : 'text-zinc-400'
+                        !msg.isRead ? 'text-slate-200 font-medium' : 'text-slate-400'
                       }`}
                     >
                       {msg.subject}
                     </p>
-                    <p className="truncate text-xs text-zinc-500 mt-1">
+                    <p className="truncate text-xs text-slate-500 mt-1">
                       {msg.content}
                     </p>
                   </button>
@@ -212,44 +212,44 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
             className={`${ui.card} lg:col-span-7 p-6 min-h-[400px] flex flex-col justify-between`}
           >
             {!selectedMessage ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-zinc-500 py-16 gap-2">
+              <div className="flex-1 flex flex-col items-center justify-center text-slate-500 py-16 gap-2">
                 <Mail className="w-6 h-6" />
                 <p className="text-sm">Select a message to read its contents</p>
               </div>
             ) : (
               <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-zinc-800/80 pb-5">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-800/80 pb-5">
                   <div className="space-y-2 min-w-0">
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
                           selectedMessage.isRead
-                            ? 'bg-zinc-900 border-zinc-800 text-zinc-400'
+                            ? 'bg-slate-900 border-slate-800 text-slate-400'
                             : 'bg-amber-500/10 border-amber-500/20 text-amber-300'
                         }`}
                       >
                         {selectedMessage.isRead ? 'Read' : 'Unread'}
                       </span>
-                      <span className="text-xs text-zinc-500 inline-flex items-center gap-1.5">
+                      <span className="text-xs text-slate-500 inline-flex items-center gap-1.5">
                         <Clock className="w-3.5 h-3.5" />
                         {new Date(selectedMessage.createdAt).toLocaleString()}
                       </span>
                     </div>
 
-                    <h2 className="text-lg font-semibold text-zinc-100 break-words">
+                    <h2 className="text-lg font-semibold text-slate-100 break-words">
                       {selectedMessage.subject}
                     </h2>
 
-                    <div className="text-xs text-zinc-400">
+                    <div className="text-xs text-slate-400">
                       From{' '}
-                      <span className="text-zinc-200 font-medium">
+                      <span className="text-slate-200 font-medium">
                         {selectedMessage.fullName}
                       </span>{' '}
-                      <span className="font-mono text-zinc-500">
+                      <span className="font-mono text-slate-500">
                         &lt;
                         <a
                           href={`mailto:${encodeURIComponent(selectedMessage.email)}`}
-                          className="text-indigo-400 hover:text-indigo-300 hover:underline"
+                          className="text-blue-400 hover:text-blue-300 hover:underline"
                         >
                           {selectedMessage.email}
                         </a>
@@ -318,7 +318,7 @@ export default function MessageInbox({ messages }: MessageInboxProps) {
                   </div>
                 </div>
 
-                <div className="p-5 rounded-xl bg-zinc-900/60 border border-zinc-800/80 text-sm text-zinc-200 leading-relaxed whitespace-pre-wrap break-words min-h-[220px]">
+                <div className="p-5 rounded-xl bg-slate-900/60 border border-slate-800/80 text-sm text-slate-200 leading-relaxed whitespace-pre-wrap break-words min-h-[220px]">
                   {selectedMessage.content}
                 </div>
               </div>

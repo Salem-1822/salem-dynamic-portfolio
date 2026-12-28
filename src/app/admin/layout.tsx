@@ -24,12 +24,12 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col md:flex-row font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+    <div className="min-h-screen bg-[#090D16] text-slate-100 flex flex-col md:flex-row font-sans antialiased selection:bg-blue-600 selection:text-white [color-scheme:dark]">
       <AdminSidebar
         adminEmail={admin.email}
         adminRole={admin.role}
       />
-      <main className="flex-1 min-w-0 bg-[#09090b] px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
+      <main className="flex-1 min-w-0 bg-[#090D16] px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
         <div className="max-w-6xl mx-auto">{children}</div>
       </main>
     </div>

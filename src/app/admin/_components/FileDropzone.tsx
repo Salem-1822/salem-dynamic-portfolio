@@ -151,7 +151,7 @@ export default function FileDropzone({
 
   return (
     <div className="space-y-2">
-      <label className="block text-xs font-medium text-zinc-400">{label}</label>
+      <label className="block text-xs font-mono font-medium uppercase tracking-wider text-slate-400">{label}</label>
 
       <div
         onDragOver={(e) => {
@@ -168,14 +168,14 @@ export default function FileDropzone({
         }}
         className={`relative rounded-xl border-2 border-dashed p-5 transition-all cursor-pointer ${
           disabled
-            ? 'opacity-60 cursor-not-allowed border-zinc-800 bg-zinc-900/40'
+            ? 'opacity-60 cursor-not-allowed border-slate-800 bg-slate-900/40'
             : isDragging
-              ? 'border-indigo-500 bg-indigo-500/10'
+              ? 'border-blue-500 bg-blue-500/10'
               : localError
                 ? 'border-red-500/50 bg-red-500/5 hover:border-red-500/70'
                 : selectedFile
                   ? 'border-emerald-500/40 bg-emerald-500/5 hover:border-emerald-500/60'
-                  : 'border-zinc-800 bg-zinc-900/60 hover:border-zinc-700 hover:bg-zinc-900'
+                  : 'border-slate-800 bg-slate-900/60 hover:border-slate-700 hover:bg-slate-900'
         }`}
       >
         <input
@@ -191,8 +191,8 @@ export default function FileDropzone({
 
         {disabled ? (
           <div className="flex flex-col items-center justify-center py-3 text-center gap-2">
-            <Loader2 className="w-6 h-6 text-indigo-400 animate-spin" />
-            <p className="text-sm font-medium text-zinc-200">
+            <Loader2 className="w-6 h-6 text-blue-400 animate-spin" />
+            <p className="text-sm font-medium text-slate-200">
               Uploading file to Cloudinary...
             </p>
           </div>
@@ -207,10 +207,10 @@ export default function FileDropzone({
                 <img
                   src={previewUrl}
                   alt="Selected preview"
-                  className="w-14 h-14 rounded-lg object-cover border border-zinc-700 shrink-0"
+                  className="w-14 h-14 rounded-lg object-cover border border-slate-700 shrink-0"
                 />
               ) : (
-                <div className="w-11 h-11 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
+                <div className="w-11 h-11 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
                   {mode === 'pdf' ? (
                     <FileText className="w-5 h-5" />
                   ) : (
@@ -220,7 +220,7 @@ export default function FileDropzone({
               )}
 
               <div className="min-w-0">
-                <p className="text-sm font-medium text-zinc-100 truncate">
+                <p className="text-sm font-medium text-slate-100 truncate">
                   {selectedFile.name}
                 </p>
                 <p className="text-xs text-emerald-400 mt-0.5">
@@ -233,7 +233,7 @@ export default function FileDropzone({
               <button
                 type="button"
                 onClick={() => inputRef.current?.click()}
-                className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer"
               >
                 Replace
               </button>
@@ -241,7 +241,7 @@ export default function FileDropzone({
                 type="button"
                 onClick={handleClear}
                 aria-label="Remove selected file"
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -249,14 +249,14 @@ export default function FileDropzone({
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center text-center gap-2 py-2">
-            <div className="w-10 h-10 rounded-xl bg-zinc-800/80 border border-zinc-700/70 flex items-center justify-center text-zinc-300">
+            <div className="w-10 h-10 rounded-xl bg-slate-800/80 border border-slate-700/70 flex items-center justify-center text-slate-300">
               <Upload className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm font-medium text-zinc-200">
-                <span className="text-indigo-400">Click to upload</span> or drag and drop
+              <p className="text-sm font-medium text-slate-200">
+                <span className="text-blue-400">Click to upload</span> or drag and drop
               </p>
-              <p className="text-xs text-zinc-500 mt-0.5">{hint}</p>
+              <p className="text-xs text-slate-500 mt-0.5">{hint}</p>
             </div>
           </div>
         )}

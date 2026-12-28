@@ -44,7 +44,7 @@ export default function ExperiencePage() {
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-sm text-zinc-500">
+        <div className="p-8 text-sm text-slate-500">
           Loading professional experience records...
         </div>
       }

@@ -30,7 +30,7 @@ export default function ProfilePage() {
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-sm text-zinc-500">Loading profile configuration...</div>
+        <div className="p-8 text-sm text-slate-500">Loading profile configuration...</div>
       }
     >
       <ProfileLoader />
