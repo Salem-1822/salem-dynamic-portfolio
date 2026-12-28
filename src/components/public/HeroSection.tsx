@@ -1,6 +1,8 @@
 'use client'
 
+import { useRef, type PointerEvent as ReactPointerEvent } from 'react'
 import type { Profile } from '@prisma/client'
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion'
 import { ArrowDownRight, Download, ExternalLink, Mail, MapPin } from 'lucide-react'
 import { GitHubIcon, LinkedInIcon } from './SocialIcons'
 import PortraitCutout from './PortraitCutout'
@@ -17,6 +19,36 @@ export default function HeroSection({
   profile,
   activeCv,
 }: HeroSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const prefersReducedMotion = useReducedMotion()
+
+  const rawX = useMotionValue(0)
+  const rawY = useMotionValue(0)
+  const rawRotate = useMotionValue(0)
+
+  const magneticX = useSpring(rawX, { stiffness: 75, damping: 20, mass: 0.8 })
+  const magneticY = useSpring(rawY, { stiffness: 75, damping: 20, mass: 0.8 })
+  const magneticRotate = useSpring(rawRotate, { stiffness: 70, damping: 22, mass: 0.9 })
+
+  const handlePointerMove = (e: ReactPointerEvent<HTMLElement>) => {
+    if (prefersReducedMotion || e.pointerType === 'touch') return
+    const rect = sectionRef.current?.getBoundingClientRect()
+    if (!rect || rect.width === 0 || rect.height === 0) return
+
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2
+
+    rawX.set(Math.max(-1, Math.min(1, nx)) * 12)
+    rawY.set(Math.max(-1, Math.min(1, ny)) * 10)
+    rawRotate.set(Math.max(-1, Math.min(1, nx)) * 1.2)
+  }
+
+  const handlePointerLeave = () => {
+    rawX.set(0)
+    rawY.set(0)
+    rawRotate.set(0)
+  }
+
   const fullName = profile?.fullName || 'Salem Zaafrou'
   const headline =
     profile?.headline || 'Full-Stack Web Developer & Cybersecurity Enthusiast'
@@ -28,10 +60,13 @@ export default function HeroSection({
 
   return (
     <section
+      ref={sectionRef}
       id="about"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       className="relative z-20 scroll-mt-20 overflow-hidden bg-transparent transition-colors duration-300"
     >
-      {/* Architectural typographic backdrop strictly scoped inside #about */}
+      {/* Architectural "SZ" typographic backdrop strictly scoped inside #about */}
       <div
         aria-hidden="true"
         className="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden"
@@ -39,76 +74,85 @@ export default function HeroSection({
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_65%_55%_at_76%_24%,rgba(59,130,246,0.10),rgba(99,102,241,0.06)_42%,rgba(6,182,212,0.03)_62%,transparent_76%)] dark:bg-[radial-gradient(ellipse_65%_55%_at_76%_24%,rgba(59,130,246,0.16),rgba(99,102,241,0.10)_42%,transparent_76%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_45%_40%_at_18%_75%,rgba(59,130,246,0.05),transparent_70%)] dark:bg-[radial-gradient(ellipse_45%_40%_at_18%_75%,rgba(59,130,246,0.08),transparent_70%)]" />
 
-        {/* Large editorial outline + subtle gradient-fill lettering (Light & Dark tuned) */}
-        <div className="absolute inset-0 flex items-center justify-center px-2">
-          <svg
-            viewBox="0 0 1120 340"
-            className="w-[96%] max-w-[1160px] h-auto"
-            fill="none"
-          >
-            <defs>
-              {/* Light mode directional fill & stroke */}
-              <linearGradient id="aboutTextFillLight" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#334155" stopOpacity="0.06" />
-                <stop offset="50%" stopColor="#2563eb" stopOpacity="0.05" />
-                <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.035" />
-              </linearGradient>
-              <linearGradient id="aboutTextStrokeLight" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#475569" stopOpacity="0.22" />
-                <stop offset="50%" stopColor="#2563eb" stopOpacity="0.20" />
-                <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.18" />
-              </linearGradient>
-
-              {/* Midnight Slate Dark mode directional fill & stroke */}
-              <linearGradient id="aboutTextFillDark" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#60a5fa" stopOpacity="0.05" />
-                <stop offset="50%" stopColor="#818cf8" stopOpacity="0.04" />
-                <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.03" />
-              </linearGradient>
-              <linearGradient id="aboutTextStrokeDark" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#60a5fa" stopOpacity="0.18" />
-                <stop offset="50%" stopColor="#818cf8" stopOpacity="0.16" />
-                <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.15" />
-              </linearGradient>
-            </defs>
-
-            {/* Light mode lettering */}
-            <text
-              x="50%"
-              y="52%"
-              dominantBaseline="central"
-              textAnchor="middle"
-              fontSize="260"
-              fontWeight="800"
-              letterSpacing="12"
-              fill="url(#aboutTextFillLight)"
-              stroke="url(#aboutTextStrokeLight)"
-              strokeWidth="1.75"
-              className="font-sans dark:hidden"
+        {/* Subtle magnetic pointer-reactive "SZ" editorial lettering (letters only, no badge/frame) */}
+        <motion.div
+          style={
+            prefersReducedMotion
+              ? undefined
+              : { x: magneticX, y: magneticY, rotate: magneticRotate }
+          }
+          className="absolute inset-0 flex items-center justify-center px-2"
+        >
+          <div className="animate-about-sz-float w-full flex items-center justify-center">
+            <svg
+              viewBox="0 0 720 340"
+              className="w-[82%] sm:w-[74%] max-w-[820px] h-auto dark:drop-shadow-[0_0_28px_rgba(59,130,246,0.14)]"
+              fill="none"
             >
-              ABOUT
-            </text>
+              <defs>
+                {/* Light Mode: clear slate / royal blue / indigo directional tint & stroke */}
+                <linearGradient id="aboutSzFillLight" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#334155" stopOpacity="0.065" />
+                  <stop offset="50%" stopColor="#2563eb" stopOpacity="0.055" />
+                  <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.04" />
+                </linearGradient>
+                <linearGradient id="aboutSzStrokeLight" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#475569" stopOpacity="0.22" />
+                  <stop offset="50%" stopColor="#2563eb" stopOpacity="0.20" />
+                  <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.18" />
+                </linearGradient>
 
-            {/* Dark mode lettering */}
-            <text
-              x="50%"
-              y="52%"
-              dominantBaseline="central"
-              textAnchor="middle"
-              fontSize="260"
-              fontWeight="800"
-              letterSpacing="12"
-              fill="url(#aboutTextFillDark)"
-              stroke="url(#aboutTextStrokeDark)"
-              strokeWidth="1.75"
-              className="font-sans hidden dark:inline"
-            >
-              ABOUT
-            </text>
-          </svg>
-        </div>
+                {/* Midnight Slate Dark Mode: balanced electric-blue / indigo / cyan */}
+                <linearGradient id="aboutSzFillDark" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#60a5fa" stopOpacity="0.055" />
+                  <stop offset="50%" stopColor="#818cf8" stopOpacity="0.045" />
+                  <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.035" />
+                </linearGradient>
+                <linearGradient id="aboutSzStrokeDark" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#60a5fa" stopOpacity="0.20" />
+                  <stop offset="50%" stopColor="#818cf8" stopOpacity="0.17" />
+                  <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.15" />
+                </linearGradient>
+              </defs>
 
-        {/* Subtle editorial top-left index line */}
+              {/* Light Mode lettering */}
+              <text
+                x="50%"
+                y="52%"
+                dominantBaseline="central"
+                textAnchor="middle"
+                fontSize="290"
+                fontWeight="800"
+                letterSpacing="-10"
+                fill="url(#aboutSzFillLight)"
+                stroke="url(#aboutSzStrokeLight)"
+                strokeWidth="1.75"
+                className="font-sans dark:hidden"
+              >
+                SZ
+              </text>
+
+              {/* Midnight Slate Dark Mode lettering */}
+              <text
+                x="50%"
+                y="52%"
+                dominantBaseline="central"
+                textAnchor="middle"
+                fontSize="290"
+                fontWeight="800"
+                letterSpacing="-10"
+                fill="url(#aboutSzFillDark)"
+                stroke="url(#aboutSzStrokeDark)"
+                strokeWidth="1.75"
+                className="font-sans hidden dark:inline"
+              >
+                SZ
+              </text>
+            </svg>
+          </div>
+        </motion.div>
+
+        {/* Subtle editorial bottom-left index line */}
         <div className="hidden sm:flex items-center gap-3 absolute bottom-6 left-6 lg:left-10 text-[10px] font-mono uppercase tracking-[0.28em] text-slate-400/70 dark:text-slate-600/80">
           <span>00 // Profile</span>
           <span className="h-px w-12 bg-slate-300/80 dark:bg-slate-700/70" />

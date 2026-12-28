@@ -106,6 +106,20 @@ body {
   }
 }
 
+@keyframes about-sz-idle-float {
+  0% {
+    transform: translate3d(-4px, 4px, 0) rotate(-0.4deg);
+  }
+  100% {
+    transform: translate3d(4px, -6px, 0) rotate(0.4deg);
+  }
+}
+
+.animate-about-sz-float {
+  animation: about-sz-idle-float 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
 .animate-sz-hex-draw {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
@@ -147,6 +161,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-about-sz-float,
   .animate-sz-hex-draw,
   .animate-sz-glow,
   .animate-sz-monogram-group,
