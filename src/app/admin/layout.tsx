@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { getCurrentAdmin } from '@/lib/auth'
 import AdminSidebar from './AdminSidebar'
+import AdminTransitionProvider from './_components/AdminTransitionProvider'
 
 export const instant = false
 
@@ -24,14 +25,16 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-[#090D16] text-slate-100 flex flex-col md:flex-row font-sans antialiased selection:bg-blue-600 selection:text-white [color-scheme:dark]">
-      <AdminSidebar
-        adminEmail={admin.email}
-        adminRole={admin.role}
-      />
-      <main className="flex-1 min-w-0 bg-[#090D16] px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
-        <div className="max-w-6xl mx-auto">{children}</div>
-      </main>
-    </div>
+    <AdminTransitionProvider>
+      <div className="min-h-screen bg-[#090D16] text-slate-100 flex flex-col md:flex-row font-sans antialiased selection:bg-blue-600 selection:text-white [color-scheme:dark]">
+        <AdminSidebar
+          adminEmail={admin.email}
+          adminRole={admin.role}
+        />
+        <main className="flex-1 min-w-0 bg-[#090D16] px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
+          <div className="max-w-6xl mx-auto">{children}</div>
+        </main>
+      </div>
+    </AdminTransitionProvider>
   )
 }

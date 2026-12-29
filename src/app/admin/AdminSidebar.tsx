@@ -19,6 +19,7 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { adminLogoutAction } from './actions'
+import { useAdminTransition } from './_components/AdminTransitionProvider'
 
 interface AdminSidebarProps {
   adminEmail: string
@@ -39,6 +40,7 @@ const navItems = [
 export default function AdminSidebar({ adminEmail, adminRole }: AdminSidebarProps) {
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { startTransition } = useAdminTransition()
 
   const initials = adminEmail.slice(0, 2).toUpperCase()
 
@@ -49,7 +51,10 @@ export default function AdminSidebar({ adminEmail, adminRole }: AdminSidebarProp
         <div className="px-5 py-4 border-b border-slate-800/80 flex items-center justify-between">
           <Link
             href="/admin"
-            onClick={() => setMobileOpen(false)}
+            onClick={() => {
+              startTransition('/admin')
+              setMobileOpen(false)
+            }}
             aria-label="Admin Console — Home"
             className="inline-flex items-center justify-center rounded-[10px] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70"
           >
@@ -89,7 +94,10 @@ export default function AdminSidebar({ adminEmail, adminRole }: AdminSidebarProp
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setMobileOpen(false)}
+                onClick={() => {
+                  startTransition(item.href)
+                  setMobileOpen(false)
+                }}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all border ${
                   isActive
                     ? 'bg-blue-500/10 text-blue-400 border-blue-500/25 shadow-xs'
@@ -153,6 +161,7 @@ export default function AdminSidebar({ adminEmail, adminRole }: AdminSidebarProp
       <div className="md:hidden sticky top-0 z-30 bg-[#0F172A]/95 backdrop-blur-md border-b border-slate-800/80 px-4 py-3 flex items-center justify-between">
         <Link
           href="/admin"
+          onClick={() => startTransition('/admin')}
           aria-label="Admin Console — Home"
           className="inline-flex items-center justify-center rounded-[10px]"
         >
