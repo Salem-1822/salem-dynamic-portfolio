@@ -191,19 +191,6 @@ export default function SkillManager({ skills }: SkillManagerProps) {
             </div>
 
             <div>
-              <label className={ui.label}>Proficiency Level (1 - 100)</label>
-              <input
-                name="level"
-                type="number"
-                min={1}
-                max={100}
-                defaultValue={90}
-                disabled={isCreatePending}
-                className={ui.input}
-              />
-            </div>
-
-            <div>
               <label className={ui.label}>Icon Identifier</label>
               <input
                 name="icon"
@@ -225,7 +212,7 @@ export default function SkillManager({ skills }: SkillManagerProps) {
               />
             </div>
 
-            <div className="flex items-end justify-end">
+            <div className="md:col-span-2 flex items-center justify-end pt-1">
               <button
                 type="submit"
                 disabled={isCreatePending}
@@ -298,19 +285,6 @@ export default function SkillManager({ skills }: SkillManagerProps) {
             </div>
 
             <div>
-              <label className={ui.label}>Proficiency Level (1 - 100)</label>
-              <input
-                name="level"
-                type="number"
-                min={1}
-                max={100}
-                defaultValue={editingSkill.level ?? ''}
-                disabled={isUpdatePending}
-                className={ui.input}
-              />
-            </div>
-
-            <div>
               <label className={ui.label}>Icon Identifier</label>
               <input
                 name="icon"
@@ -332,7 +306,7 @@ export default function SkillManager({ skills }: SkillManagerProps) {
               />
             </div>
 
-            <div className="flex items-end justify-end gap-2.5">
+            <div className="md:col-span-2 flex items-center justify-end gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => setEditingSkill(null)}
@@ -420,23 +394,6 @@ export default function SkillManager({ skills }: SkillManagerProps) {
                   </form>
                 </div>
               </div>
-
-              {skill.level !== null && (
-                <div className="space-y-1.5">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-slate-400">Proficiency</span>
-                    <span className="font-mono font-medium text-blue-400">
-                      {skill.level}%
-                    </span>
-                  </div>
-                  <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                    <div
-                      className="h-full bg-blue-500 rounded-full transition-all duration-300"
-                      style={{ width: `${skill.level}%` }}
-                    />
-                  </div>
-                </div>
-              )}
 
               <div className="flex justify-between items-center text-xs text-slate-500 pt-3 border-t border-slate-800/80 font-mono">
                 <span>icon: {skill.icon || 'default'}</span>

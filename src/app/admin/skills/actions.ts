@@ -15,7 +15,7 @@ const SkillSchema = z.object({
   category: z.nativeEnum(SkillCategory, {
     message: 'Invalid category',
   }),
-  level: z.coerce.number().finite().int().min(1).max(100).optional().nullable(),
+  level: z.coerce.number().finite().int().min(1).max(100).default(100),
   icon: z.string().trim().optional().nullable(),
   displayOrder: z.coerce.number().finite().int().default(0),
 })
@@ -27,8 +27,8 @@ export type SkillActionResult = {
   timestamp?: number
 }
 
-function parseOptionalNumber(entry: FormDataEntryValue | null): number | null {
-  if (typeof entry !== 'string' || entry.trim() === '') return null
+function parseLevelOrDefault(entry: FormDataEntryValue | null): number {
+  if (typeof entry !== 'string' || entry.trim() === '') return 100
   return Number(entry)
 }
 
@@ -49,7 +49,7 @@ export async function createSkillAction(
   const rawInput = {
     name: formData.get('name'),
     category: formData.get('category'),
-    level: parseOptionalNumber(formData.get('level')),
+    level: parseLevelOrDefault(formData.get('level')),
     icon: formData.get('icon') || null,
     displayOrder:
       typeof rawOrder === 'string' && rawOrder.trim() !== '' ? rawOrder : 0,
@@ -69,7 +69,7 @@ export async function createSkillAction(
       data: {
         name: parsed.data.name,
         category: parsed.data.category,
-        level: parsed.data.level ?? null,
+        level: parsed.data.level,
         icon: parsed.data.icon || null,
         displayOrder: parsed.data.displayOrder,
       },
@@ -120,7 +120,7 @@ export async function updateSkillAction(
     id: formData.get('id'),
     name: formData.get('name'),
     category: formData.get('category'),
-    level: parseOptionalNumber(formData.get('level')),
+    level: parseLevelOrDefault(formData.get('level')),
     icon: formData.get('icon') || null,
     displayOrder:
       typeof rawOrder === 'string' && rawOrder.trim() !== '' ? rawOrder : 0,
@@ -143,7 +143,7 @@ export async function updateSkillAction(
       data: {
         name: parsed.data.name,
         category: parsed.data.category,
-        level: parsed.data.level ?? null,
+        level: parsed.data.level,
         icon: parsed.data.icon || null,
         displayOrder: parsed.data.displayOrder,
       },

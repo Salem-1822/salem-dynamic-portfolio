@@ -18,7 +18,13 @@ const CATEGORY_ORDER: SkillCategory[] = [...LEFT_CATEGORIES, ...RIGHT_CATEGORIES
 
 const CATEGORY_META: Record<
   SkillCategory,
-  { label: string; tag: string; icon: typeof Layers; iconBadgeClass: string }
+  {
+    label: string
+    tag: string
+    icon: typeof Layers
+    iconBadgeClass: string
+    pillHoverClass: string
+  }
 > = {
   FRONTEND: {
     label: 'Frontend',
@@ -26,6 +32,8 @@ const CATEGORY_META: Record<
     icon: Layers,
     iconBadgeClass:
       'bg-blue-50 border-blue-200/80 text-blue-600 dark:bg-blue-500/10 dark:border-blue-500/25 dark:text-blue-400',
+    pillHoverClass:
+      'hover:border-blue-300 hover:bg-blue-50/70 hover:text-blue-700 dark:hover:border-blue-500/40 dark:hover:bg-blue-500/10 dark:hover:text-blue-200',
   },
   BACKEND: {
     label: 'Backend',
@@ -33,6 +41,8 @@ const CATEGORY_META: Record<
     icon: Server,
     iconBadgeClass:
       'bg-indigo-50 border-indigo-200/80 text-indigo-600 dark:bg-indigo-500/10 dark:border-indigo-500/25 dark:text-indigo-400',
+    pillHoverClass:
+      'hover:border-indigo-300 hover:bg-indigo-50/70 hover:text-indigo-700 dark:hover:border-indigo-500/40 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-200',
   },
   DATABASE: {
     label: 'Database',
@@ -40,6 +50,8 @@ const CATEGORY_META: Record<
     icon: Database,
     iconBadgeClass:
       'bg-emerald-50 border-emerald-200/80 text-emerald-600 dark:bg-emerald-500/10 dark:border-emerald-500/25 dark:text-emerald-400',
+    pillHoverClass:
+      'hover:border-emerald-300 hover:bg-emerald-50/70 hover:text-emerald-700 dark:hover:border-emerald-500/40 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-200',
   },
   DEVOPS_TOOLS: {
     label: 'DevOps & Tools',
@@ -47,6 +59,8 @@ const CATEGORY_META: Record<
     icon: Wrench,
     iconBadgeClass:
       'bg-amber-50 border-amber-200/80 text-amber-600 dark:bg-amber-500/10 dark:border-amber-500/25 dark:text-amber-400',
+    pillHoverClass:
+      'hover:border-amber-300 hover:bg-amber-50/70 hover:text-amber-700 dark:hover:border-amber-500/40 dark:hover:bg-amber-500/10 dark:hover:text-amber-200',
   },
   SECURITY: {
     label: 'Security',
@@ -54,6 +68,8 @@ const CATEGORY_META: Record<
     icon: Shield,
     iconBadgeClass:
       'bg-slate-100 border-slate-200 text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300',
+    pillHoverClass:
+      'hover:border-slate-300 hover:bg-slate-200/70 hover:text-slate-900 dark:hover:border-slate-600 dark:hover:bg-slate-700/60 dark:hover:text-white',
   },
   AI_TOOLS: {
     label: 'AI & Tools',
@@ -61,6 +77,8 @@ const CATEGORY_META: Record<
     icon: Sparkles,
     iconBadgeClass:
       'bg-violet-50 border-violet-200/80 text-violet-600 dark:bg-violet-500/10 dark:border-violet-500/25 dark:text-violet-400',
+    pillHoverClass:
+      'hover:border-violet-300 hover:bg-violet-50/70 hover:text-violet-700 dark:hover:border-violet-500/40 dark:hover:bg-violet-500/10 dark:hover:text-violet-200',
   },
 }
 
@@ -71,7 +89,7 @@ interface SkillGroup {
 }
 
 function SkillCategoryCard({ group }: { group: SkillGroup }) {
-  const { category, meta, items } = group
+  const { meta, items } = group
   const Icon = meta.icon
 
   return (
@@ -105,33 +123,14 @@ function SkillCategoryCard({ group }: { group: SkillGroup }) {
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="flex flex-wrap gap-2.5">
           {items.map((skill) => (
-            <div key={skill.id} className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-medium text-slate-900 dark:text-slate-100">
-                  {skill.name}
-                </span>
-                {skill.level !== null && (
-                  <span className="text-xs font-mono font-medium text-slate-500 dark:text-slate-400">
-                    {skill.level}%
-                  </span>
-                )}
-              </div>
-
-              {skill.level !== null ? (
-                <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-500 dark:to-indigo-500 rounded-full"
-                    style={{ width: `${skill.level}%` }}
-                  />
-                </div>
-              ) : (
-                <span className="inline-block text-[11px] font-mono text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-md border border-slate-200/80 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70">
-                  {category}
-                </span>
-              )}
-            </div>
+            <span
+              key={skill.id}
+              className={`inline-flex items-center px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium tracking-tight border transition-colors duration-200 bg-slate-100/80 border-slate-200 text-slate-800 dark:bg-white/[0.04] dark:border-white/10 dark:text-slate-100 ${meta.pillHoverClass}`}
+            >
+              {skill.name}
+            </span>
           ))}
         </div>
       )}
