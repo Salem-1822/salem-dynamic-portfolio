@@ -150,27 +150,40 @@ const STAGGER_ORDER: SkillCategory[] = [
 function StaggeredSkillNode({
   group,
   index,
+  initialOffset,
   reducedMotion,
   className = '',
 }: {
   group: SkillGroup
   index: number
+  initialOffset?: { x: number; y: number; scale?: number }
   reducedMotion: boolean
   className?: string
 }) {
+  const initialState = reducedMotion
+    ? false
+    : initialOffset
+      ? {
+          opacity: 0,
+          x: initialOffset.x,
+          y: initialOffset.y,
+          scale: initialOffset.scale ?? 0.85,
+        }
+      : { opacity: 0, y: 24 }
+
   return (
     <motion.div
-      initial={
-        reducedMotion ? false : { opacity: 0, y: 20, scale: 0.98 }
-      }
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      initial={initialState}
+      whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{
-        duration: 0.45,
-        ease: 'easeOut',
-        delay: reducedMotion ? 0 : index * 0.1,
+        type: 'spring',
+        stiffness: 95,
+        damping: 18,
+        mass: 0.8,
+        delay: reducedMotion ? 0 : index * 0.08,
       }}
-      style={{ perspective: 1200 }}
+      style={{ perspective: 1200, willChange: 'transform, opacity' }}
       className={className}
     >
       <Tilt3DCard
@@ -355,20 +368,25 @@ export default function SkillsMatrix({
 
             {/* 3-Column Layout: Left (Frontend, Database, AI & Tools) | Center (Portrait) | Right (Backend, DevOps & Tools, Security) */}
             <div className="relative z-10 grid grid-cols-12 gap-7 items-stretch">
-              {/* Left Column */}
-              <div className="col-span-4 flex flex-col gap-7">
-                {leftGroups.map((group) => (
+              {/* Left Column (slides outward from behind/below center portrait) */}
+              <div className="relative z-10 col-span-4 flex flex-col gap-7">
+                {leftGroups.map((group, colIdx) => (
                   <StaggeredSkillNode
                     key={group.category}
                     group={group}
                     index={STAGGER_ORDER.indexOf(group.category)}
+                    initialOffset={{
+                      x: 110,
+                      y: colIdx === 0 ? 48 : colIdx === 1 ? 36 : 16,
+                      scale: 0.85,
+                    }}
                     reducedMotion={prefersReducedMotion}
                   />
                 ))}
               </div>
 
-              {/* Center Focal Portrait Pedestal (Stationary & Vertically Balanced) */}
-              <div className="col-span-4 flex items-center justify-center">
+              {/* Center Focal Portrait Pedestal (elevated above cards during entrance) */}
+              <div className="relative z-20 col-span-4 flex items-center justify-center">
                 <div className="relative w-[300px] flex flex-col items-center justify-center">
                   <PortraitCutout
                     alt={portraitAlt}
@@ -395,13 +413,18 @@ export default function SkillsMatrix({
                 </div>
               </div>
 
-              {/* Right Column */}
-              <div className="col-span-4 flex flex-col gap-7">
-                {rightGroups.map((group) => (
+              {/* Right Column (slides outward from behind/below center portrait) */}
+              <div className="relative z-10 col-span-4 flex flex-col gap-7">
+                {rightGroups.map((group, colIdx) => (
                   <StaggeredSkillNode
                     key={group.category}
                     group={group}
                     index={STAGGER_ORDER.indexOf(group.category)}
+                    initialOffset={{
+                      x: -110,
+                      y: colIdx === 0 ? 48 : colIdx === 1 ? 36 : 16,
+                      scale: 0.85,
+                    }}
                     reducedMotion={prefersReducedMotion}
                   />
                 ))}
