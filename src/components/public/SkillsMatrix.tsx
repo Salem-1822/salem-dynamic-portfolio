@@ -1,7 +1,7 @@
 'use client'
 
 import type { Skill, SkillCategory } from '@prisma/client'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { Database, Layers, Server, Shield, Sparkles, Wrench } from 'lucide-react'
 import PortraitCutout from './PortraitCutout'
 import Tilt3DCard from './Tilt3DCard'
@@ -138,32 +138,37 @@ function SkillCategoryCard({ group }: { group: SkillGroup }) {
   )
 }
 
-function OrbitalSkillNode({
+const STAGGER_ORDER: SkillCategory[] = [
+  'FRONTEND',
+  'BACKEND',
+  'DATABASE',
+  'DEVOPS_TOOLS',
+  'AI_TOOLS',
+  'SECURITY',
+]
+
+function StaggeredSkillNode({
   group,
-  initialOffset,
-  delay,
+  index,
+  reducedMotion,
   className = '',
 }: {
   group: SkillGroup
-  initialOffset: { x: number; y: number }
-  delay: number
+  index: number
+  reducedMotion: boolean
   className?: string
 }) {
   return (
     <motion.div
-      initial={{
-        opacity: 0,
-        scale: 0.9,
-        x: initialOffset.x,
-        y: initialOffset.y,
-      }}
-      whileInView={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-      viewport={{ once: true, amount: 0.18 }}
+      initial={
+        reducedMotion ? false : { opacity: 0, y: 20, scale: 0.98 }
+      }
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.2 }}
       transition={{
-        type: 'spring',
-        stiffness: 115,
-        damping: 20,
-        delay,
+        duration: 0.45,
+        ease: 'easeOut',
+        delay: reducedMotion ? 0 : index * 0.1,
       }}
       style={{ perspective: 1200 }}
       className={className}
@@ -187,6 +192,8 @@ export default function SkillsMatrix({
   portraitAlt = 'Salem Zaafrou',
   portraitFallbackSrc,
 }: SkillsMatrixProps) {
+  const prefersReducedMotion = Boolean(useReducedMotion())
+
   const buildGroup = (category: SkillCategory): SkillGroup => ({
     category,
     meta: CATEGORY_META[category],
@@ -257,12 +264,16 @@ export default function SkillsMatrix({
 
                 {/* Rotating dashed orbital ring with subtle blue accent nodes */}
                 <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{
-                    duration: 48,
-                    repeat: Infinity,
-                    ease: 'linear',
-                  }}
+                  animate={prefersReducedMotion ? undefined : { rotate: 360 }}
+                  transition={
+                    prefersReducedMotion
+                      ? undefined
+                      : {
+                          duration: 48,
+                          repeat: Infinity,
+                          ease: 'linear',
+                        }
+                  }
                   className="absolute w-[470px] h-[470px] rounded-full border border-dashed border-slate-300/90 dark:border-slate-600/75"
                 >
                   <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-blue-600/85 dark:bg-blue-400/90 ring-4 ring-blue-100 dark:ring-blue-500/25" />
@@ -346,15 +357,12 @@ export default function SkillsMatrix({
             <div className="relative z-10 grid grid-cols-12 gap-7 items-stretch">
               {/* Left Column */}
               <div className="col-span-4 flex flex-col gap-7">
-                {leftGroups.map((group, idx) => (
-                  <OrbitalSkillNode
+                {leftGroups.map((group) => (
+                  <StaggeredSkillNode
                     key={group.category}
                     group={group}
-                    initialOffset={{
-                      x: 52,
-                      y: idx === 0 ? 24 : idx === 2 ? -24 : 0,
-                    }}
-                    delay={0.04 + idx * 0.08}
+                    index={STAGGER_ORDER.indexOf(group.category)}
+                    reducedMotion={prefersReducedMotion}
                   />
                 ))}
               </div>
@@ -367,7 +375,7 @@ export default function SkillsMatrix({
                     fallbackSrc={portraitFallbackSrc}
                     maxTilt={6}
                     showBadge={false}
-                    idleFloat
+                    idleFloat={!prefersReducedMotion}
                     sizes="295px"
                     className="w-[295px] h-[360px]"
                   />
@@ -389,15 +397,12 @@ export default function SkillsMatrix({
 
               {/* Right Column */}
               <div className="col-span-4 flex flex-col gap-7">
-                {rightGroups.map((group, idx) => (
-                  <OrbitalSkillNode
+                {rightGroups.map((group) => (
+                  <StaggeredSkillNode
                     key={group.category}
                     group={group}
-                    initialOffset={{
-                      x: -52,
-                      y: idx === 0 ? 24 : idx === 2 ? -24 : 0,
-                    }}
-                    delay={0.08 + idx * 0.08}
+                    index={STAGGER_ORDER.indexOf(group.category)}
+                    reducedMotion={prefersReducedMotion}
                   />
                 ))}
               </div>
@@ -436,18 +441,14 @@ export default function SkillsMatrix({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {grouped.map((group) => (
-                <Tilt3DCard
+              {grouped.map((group, idx) => (
+                <StaggeredSkillNode
                   key={group.category}
-                  maxTilt={3.5}
-                  perspective={1200}
-                  scale={1}
-                  glare
-                  glareMaxOpacity={0.22}
-                  className="h-full rounded-2xl"
-                >
-                  <SkillCategoryCard group={group} />
-                </Tilt3DCard>
+                  group={group}
+                  index={idx}
+                  reducedMotion={prefersReducedMotion}
+                  className="h-full"
+                />
               ))}
             </div>
           </div>
