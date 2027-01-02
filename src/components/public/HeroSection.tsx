@@ -177,24 +177,24 @@ export default function HeroSection({
 
             {/* Name & Headline */}
             <div className="space-y-3">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 dark:text-slate-100 break-words">
                 {fullName}
               </h1>
-              <p className="text-lg sm:text-xl text-slate-700 dark:text-slate-300 font-medium leading-snug">
+              <p className="text-base sm:text-xl text-slate-700 dark:text-slate-300 font-medium leading-snug">
                 {headline}
               </p>
             </div>
 
             {/* Bio */}
-            <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
               {bio}
             </p>
 
             {/* Primary CTAs */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 pt-2">
               <a
                 href="#projects"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 dark:hover:bg-blue-500 shadow-sm hover:shadow-md transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 dark:hover:bg-blue-500 shadow-sm hover:shadow-md transition-all"
               >
                 <span>View Projects</span>
                 <ArrowDownRight className="w-4 h-4" />
@@ -205,7 +205,7 @@ export default function HeroSection({
                   <a
                     href="/api/cv/download"
                     download={activeCv.fileName}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0F172A]/90 text-slate-800 dark:text-slate-200 text-sm font-medium hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-xs transition-all"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0F172A]/90 text-slate-800 dark:text-slate-200 text-sm font-medium hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-xs transition-all"
                   >
                     <Download className="w-4 h-4 text-slate-600 dark:text-slate-400" />
                     <span>Download CV</span>
@@ -216,7 +216,7 @@ export default function HeroSection({
                     target="_blank"
                     rel="noopener noreferrer"
                     title={`Open ${activeCv.fileName} in new tab`}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white/75 dark:bg-slate-900/70 text-slate-600 dark:text-slate-400 text-xs font-mono hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-500/40 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 transition-all"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-3 min-h-[44px] rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white/75 dark:bg-slate-900/70 text-slate-600 dark:text-slate-400 text-xs font-mono hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-500/40 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 transition-all"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>Preview PDF</span>

@@ -295,17 +295,19 @@ export default function AiChatWidget() {
         onClick={handleOpenToggle}
         aria-expanded={isOpen}
         aria-label={isOpen ? 'Close AI assistant' : 'Ask AI about Salem'}
-        className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 hover:shadow-xl hover:scale-[1.02] active:scale-[0.99] transition-all cursor-pointer"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 min-h-[44px] rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-blue-600/25 hover:shadow-xl hover:scale-[1.02] active:scale-[0.99] transition-all cursor-pointer"
       >
         {isOpen ? (
           <>
             <X className="w-4 h-4" />
-            <span>Close Chat</span>
+            <span className="sm:hidden">Close</span>
+            <span className="hidden sm:inline">Close Chat</span>
           </>
         ) : (
           <>
             <Sparkles className="w-4 h-4" />
-            <span>Ask AI about Salem</span>
+            <span className="sm:hidden">Ask AI</span>
+            <span className="hidden sm:inline">Ask AI about Salem</span>
           </>
         )}
       </button>

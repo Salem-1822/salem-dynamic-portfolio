@@ -63,7 +63,7 @@ async function PortfolioContent() {
   const email = profile?.email || 'salemzaafrou@gmail.com'
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 selection:bg-blue-600 selection:text-white transition-colors duration-300">
+    <div className="relative min-h-screen overflow-x-clip flex flex-col bg-[#F8FAFC] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 selection:bg-blue-600 selection:text-white transition-colors duration-300">
       {/* Persistent subtle engineering dot-grid canvas */}
       <div
         aria-hidden="true"

@@ -415,15 +415,15 @@ export default function SkillsMatrix({
               {/* Compact glowing orbital halo */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.10)_0%,rgba(99,102,241,0.05)_50%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(59,130,246,0.16)_0%,transparent_72%)] blur-xl"
+                className="pointer-events-none absolute w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.10)_0%,rgba(99,102,241,0.05)_50%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(59,130,246,0.16)_0%,transparent_72%)] blur-xl"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute w-64 h-64 sm:w-72 sm:h-72 rounded-full border border-dashed border-blue-300/80 dark:border-blue-500/30"
+                className="pointer-events-none absolute w-56 h-56 sm:w-72 sm:h-72 rounded-full border border-dashed border-blue-300/80 dark:border-blue-500/30"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute w-80 h-80 rounded-full border border-slate-300/70 dark:border-slate-800/80"
+                className="pointer-events-none absolute w-68 h-68 sm:w-80 sm:h-80 rounded-full border border-slate-300/70 dark:border-slate-800/80"
               />
 
               <PortraitCutout
