@@ -6,6 +6,7 @@ import HeroSkillsStage from '@/components/public/HeroSkillsStage'
 import ProjectsShowcase from '@/components/public/ProjectsShowcase'
 import ExperienceEducationTimeline from '@/components/public/ExperienceEducationTimeline'
 import ContactSection from '@/components/public/ContactSection'
+import GithubActivity from '@/components/sections/github-activity'
 import Footer from '@/components/public/Footer'
 import AiChatWidget from '@/components/public/AiChatWidget'
 
@@ -88,6 +89,8 @@ async function PortfolioContent() {
           githubUrl={profile?.githubUrl}
           linkedinUrl={profile?.linkedinUrl}
         />
+        <div aria-hidden="true" className="section-divider" />
+        <GithubActivity account="Salem-1822" />
       </main>
 
       <div aria-hidden="true" className="relative z-10 section-divider" />
